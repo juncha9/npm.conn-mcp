@@ -4,7 +4,7 @@ export interface McpServerEntry {
     env: Record<string, string>;
 }
 
-export type ConfigTargetId = "claude-code" | "claude-desktop" | "codex" | "cursor" | "antigravity" | "registered";
+export type ConfigTargetId = "claude-code" | "claude-desktop" | "codex" | "cursor" | "antigravity" | "opencode" | "registered";
 
 export interface ConfigWriteResult {
     status: "written" | "unavailable";

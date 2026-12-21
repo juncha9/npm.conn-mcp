@@ -2,6 +2,7 @@ import os from "node:os";
 import path from "node:path";
 
 import { createAntigravityTarget } from "@/modules/registration/targets/antigravity";
+import { createOpenCodeTarget } from "@/modules/registration/targets/opencode";
 import type { ConfigTarget } from "@s3/_types";
 
 import { createClaudeCodeTarget } from "./claude-code";
@@ -32,6 +33,7 @@ export function listConfigTargets(): ConfigTarget[] {
         createJsonFileTarget({ id: "claude-desktop", label: "Claude Desktop", filePath: claudeDesktopConfigPath() }),
         createJsonFileTarget({ id: "cursor", label: "Cursor", filePath: path.join(os.homedir(), ".cursor", "mcp.json") }),
         createAntigravityTarget(),
+        createOpenCodeTarget(),
     ];
 
     const detected = targets.filter((target) => target.detected == true);

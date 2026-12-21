@@ -69,7 +69,7 @@ async function form(prompter: Prompter, output: Writable, target: ConfigTarget, 
 export async function runTargetConfigCommand(options: ConfigCommandOptions): Promise<void> {
     const targets = options.targets ?? listConfigTargets();
     let target = options.targetId ? targets.find((item) => item.id === options.targetId) : targets[0];
-    if(!target) throw new ConfigError("Unknown or unavailable --target. Use claude-code, codex, claude-desktop, cursor or antigravity.");
+    if(!target) throw new ConfigError("Unknown or unavailable --target. Use claude-code, codex, claude-desktop, cursor, antigravity or opencode.");
     const prompter = new Prompter(options.input, options.output);
     try {
         if(options.management && !await options.management.initialize(prompter)) return;

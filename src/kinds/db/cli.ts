@@ -33,7 +33,7 @@ const HELP_TEXT = [
     "Options:",
     "      --check          Connect (SSH first, then the database), report each step, and exit.",
     "                       Prints the SSH host key fingerprint so it can be pinned.",
-    "      --target <id>    config: claude-code | codex | claude-desktop | cursor | antigravity",
+    "      --target <id>    config: claude-code | codex | claude-desktop | cursor | antigravity | opencode",
     "                       (preselects a service in Register; saves apply to all registered services)",
     "  -v, --version        Print the version and exit",
     "  -h, --help           Print this help and exit",

@@ -7,8 +7,10 @@ import { createAntigravityTarget } from "./antigravity";
 import { createClaudeCodeTarget } from "./claude-code";
 import { createCodexTarget } from "./codex";
 import { createJsonFileTarget } from "./json-file";
+import { createOpenCodeTarget } from "./opencode";
 
 export { createAntigravityTarget } from "./antigravity";
+export { createOpenCodeTarget } from "./opencode";
 export { formatClaudeAddCommand } from "./claude-code";
 export { renderMcpServerTable } from "./toml-subset";
 
@@ -33,6 +35,7 @@ export function listConfigTargets(): ConfigTarget[] {
         createJsonFileTarget({ id: "claude-desktop", label: "Claude Desktop", filePath: claudeDesktopConfigPath() }),
         createJsonFileTarget({ id: "cursor", label: "Cursor", filePath: path.join(os.homedir(), ".cursor", "mcp.json") }),
         createAntigravityTarget(),
+        createOpenCodeTarget(),
     ];
 
     const detected = targets.filter((target) => target.detected == true);

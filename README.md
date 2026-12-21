@@ -2,7 +2,7 @@
 
 MCP servers for PostgreSQL databases, SSH hosts, Windows Subsystem for Linux (WSL) and S3 buckets, with one setup menu and one shared connection catalog.
 
-Choose Claude Code, Codex, Claude Desktop, Cursor and/or Antigravity once. Connections you save are applied to every registered AI service. Each connection keeps its own credentials and access policy.
+Choose Claude Code, Codex, Claude Desktop, Cursor, Antigravity and/or OpenCode once. Connections you save are applied to every registered AI service. Each connection keeps its own credentials and access policy.
 
 Requires **Node.js 22+ and npm**. WSL runs on Windows with an installed Linux distribution.
 

@@ -103,7 +103,7 @@ Each AI client session owns its stdio process. Connections of the same kind shar
 `~/.connmcp/registry.json`, or `$CONN_MCP_HOME/registry.json`, contains:
 
 - `version`: the schema version. Unknown versions fail closed without rewriting.
-- `clients`: registered IDs (`claude-code`, `codex`, `claude-desktop`, `cursor`, `antigravity`).
+- `clients`: registered IDs (`claude-code`, `codex`, `claude-desktop`, `cursor`, `antigravity`, `opencode`).
 - `connections`: globally unique names mapping to `kind`, canonical `entry` (`command`, `args`, `env`) and per-service `applied` hashes. Fields outside these owned fields remain in the client configuration.
 - A null `entry` is a pending deletion. A renamed connection records `replacement`; its old name stays on each service until the replacement is installed. Failed writes and CLI restarts preserve pending deletions.
 - Version 2 `sessions` records grouped launches by kind, with `mode: "catalog"`, a direct launch `entry` and per-service `applied` hashes. Readers still accept the old `individual` markers so Migrate registry can convert existing files through `group_all`. Kinds waiting for a runtime may temporarily lack session state while their old entries remain intact.
@@ -195,8 +195,10 @@ Shared forms and registration also detect stale edits from another command.
 The existing adapters preserve unrelated entries. JSON/TOML writes stage an
 adjacent file and replace the destination; TOML is validated before and after
 editing. Claude Code uses its CLI, Codex uses `codex mcp add` / `codex mcp remove`
-when `codex` is on PATH, and Antigravity uses `agy mcp add` / `agy mcp remove`
-when `agy` is on PATH (falling back to `~/.gemini/config/mcp_config.json` editing when absent). Changes are read back before being counted as
+when `codex` is on PATH, Antigravity uses `agy mcp add` / `agy mcp remove`
+when `agy` is on PATH (falling back to `~/.gemini/config/mcp_config.json` editing when absent),
+and OpenCode edits `opencode.jsonc` / `opencode.json` (under `OPENCODE_CONFIG_DIR`,
+`$XDG_CONFIG_HOME/opencode`, or `~/.config/opencode`) with `jsonc-parser` so comments and trailing commas are preserved. Changes are read back before being counted as
 applied. Client reload/restart is separate from successful configuration writes.
 
 ## Distribution and maintenance

@@ -11,6 +11,7 @@ export const CLIENT_LABELS = {
     "claude-desktop": "Claude Desktop",
     cursor: "Cursor",
     antigravity: "Antigravity",
+    opencode: "OpenCode",
 } as const;
 
 export { PACKAGE_VERSION } from "./version";
