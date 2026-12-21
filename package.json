@@ -33,6 +33,7 @@
     },
     "files": [
         "lib",
+        "!lib/**/*.map",
         "README.md",
         "CHANGELOG.md",
         "LICENSE",

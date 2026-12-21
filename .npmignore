@@ -1,0 +1,19 @@
+# package.json "files" is the allow-list (lib, README.md, CHANGELOG.md, LICENSE, NOTICE; npm adds package.json).
+# This file is a backstop and excludes sourcemaps from the published tarball.
+docs/
+README_DEV.md
+src/
+tests/
+scripts/
+.tmp/
+.lib-stage/
+*.map
+*.log
+*.tgz
+.env*
+tsconfig.json
+tsup.config.ts
+vitest.config.ts
+.gitattributes
+.gitignore
+.github/
