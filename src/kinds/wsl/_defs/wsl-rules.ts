@@ -5,7 +5,7 @@ export interface CommandRule {
 }
 
 /**
- * Catastrophe rules specific to a WSL host, on top of `conncp-ssh`'s (which already
+ * Catastrophe rules specific to a WSL host, on top of `conn-mcp-ssh`'s (which already
  * refuse `shutdown` / `reboot`). The criterion is the same: an operation that kills the
  * machine this server is working through, or cuts the channel it works through. Tested
  * against `analyzeSegment(...).normalizedText`, which starts at the binary.

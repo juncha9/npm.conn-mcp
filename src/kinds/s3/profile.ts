@@ -1,7 +1,7 @@
 import path from "node:path";
 import os from "node:os";
 
-export const SERVER_NAME = "conncp-s3";
+export const SERVER_NAME = "conn-mcp-s3";
 export { PACKAGE_VERSION as SERVER_VERSION } from "@/_defs";
 export type S3Env = Record<string, string | undefined>;
 export interface S3Profile {

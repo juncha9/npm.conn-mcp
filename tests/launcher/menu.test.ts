@@ -16,8 +16,8 @@ vi.mock("@/modules/registration/runtime-menu", async (original) => ({ ...await o
 const ESC = "\u001b";
 let directory: string;
 beforeEach(() => {
-    directory = fs.mkdtempSync(path.join(os.tmpdir(), "conncp-launcher-menu-"));
-    vi.stubEnv("CONNCP_HOME", directory);
+    directory = fs.mkdtempSync(path.join(os.tmpdir(), "conn-mcp-launcher-menu-"));
+    vi.stubEnv("CONN_MCP_HOME", directory);
 });
 afterEach(() => { runtimeScreen.mockClear(); vi.unstubAllEnvs(); fs.rmSync(directory, { recursive: true, force: true }); });
 
@@ -118,7 +118,7 @@ describe("unified menu", () => {
         expect(await menu).toBe(0);
         expect(runtimeScreen).toHaveBeenCalledOnce();
         expect(launch).not.toHaveBeenCalled();
-        expect(terminal.screen()).toContain("conncp 0.0.1");
+        expect(terminal.screen()).toContain("conn-mcp 0.0.1");
         expect(terminal.screen()).toContain(`${ESC}[33m  Update available ${PACKAGE_VERSION}${ESC}[39m`);
         expect(terminal.screen()).not.toContain("Updates");
     });

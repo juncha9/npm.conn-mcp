@@ -230,7 +230,7 @@ export async function adoptCatalog<I extends CatalogInstance>(input: TakeoverInp
     if(input.protocol !== TAKEOVER_PROTOCOL || input.kind !== options.kind) throw new Error(`Unsupported takeover: protocol ${input.protocol}, kind ${input.kind}.`);
     const instance = options.create({
         clientInstructions: input.state.clientInstructions,
-        notice: `The conncp ${options.kind.toUpperCase()} server was updated from ${input.fromVersion} to ${options.version} while this session was open. The tool list was re-sent; earlier tool descriptions may be out of date.`,
+        notice: `The conn-mcp ${options.kind.toUpperCase()} server was updated from ${input.fromVersion} to ${options.version} while this session was open. The tool list was re-sent; earlier tool descriptions may be out of date.`,
     });
     let handoff: Handoff;
     try { handoff = input.release(); }

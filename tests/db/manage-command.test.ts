@@ -23,7 +23,7 @@ const { Server, utils } = ssh2;
 const SEED_DOCUMENT = {
     theme: "dark",
     mcpServers: {
-        ssh: { command: "npx", args: ["-y", "conncp-ssh"], env: { SSH_HOST: "10.0.0.5", SSH_USER: "deploy" } },
+        ssh: { command: "npx", args: ["-y", "conn-mcp-ssh"], env: { SSH_HOST: "10.0.0.5", SSH_USER: "deploy" } },
     },
 };
 
@@ -135,7 +135,7 @@ function readDocument(): { theme: string; mcpServers: Record<string, McpServerEn
 
 function seedDatabase(name: string, env: Record<string, string>): void {
     const document = readDocument();
-    document.mcpServers[name] = { command: "npx", args: ["-y", "conncp-db"], env: env };
+    document.mcpServers[name] = { command: "npx", args: ["-y", "conn-mcp-db"], env: env };
     fs.writeFileSync(configPath, JSON.stringify(document, null, 2));
 }
 

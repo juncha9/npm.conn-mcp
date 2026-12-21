@@ -26,7 +26,7 @@ const SECRET_META_KEYS = ["password", "passphrase", "privatekey", "privatekeypat
  * Set once a write to stderr failed; every later line is dropped. When the MCP client dies, nothing
  * reads stderr any more and the next line fails with EPIPE. Logging that failure fails again, and the
  * loop starves the event loop — the server stays behind at 100% CPU and never reaches its own
- * process.exit (measured 2026-10-13 in conncp-db under Claude Code's `cmd /c` launch).
+ * process.exit (measured 2026-10-13 in conn-mcp-db under Claude Code's `cmd /c` launch).
  */
 let stderrBroken = false;
 process.stderr.on("error", () => {

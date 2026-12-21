@@ -2,11 +2,11 @@
 
 ## Shared registration update
 
-`config` now manages a shared user catalog and applies changes to all services selected in `register`. Each package independently provides `register`, `config` and `sync`; the optional `conncp` helper is not a dependency. The earlier Switch/Copy menus below describe the original target-specific manager, which remains an internal form adapter. Common registration code is bundled from `src/modules/registration`.
+`config` now manages a shared user catalog and applies changes to all services selected in `register`. Each package independently provides `register`, `config` and `sync`; the optional `conn-mcp` helper is not a dependency. The earlier Switch/Copy menus below describe the original target-specific manager, which remains an internal form adapter. Common registration code is bundled from `src/modules/registration`.
 
 Status: **implemented**, 2026-10-11. Updated for **0.1.2**, 2026-10-13: `config` is the only configuration command; the former `setup` command exits with code 1 and a reminder to use `config`.
 
-Ported from `conncp-ssh` 0.1.3's manager (arrow-key lists, settings form, Esc as "back");
+Ported from `conn-mcp-ssh` 0.1.3's manager (arrow-key lists, settings form, Esc as "back");
 this record covers what is shared and what differs.
 
 ## 🎯 Problem
@@ -21,7 +21,7 @@ either — Codex keeps its servers in TOML, Claude Desktop and Cursor in their o
 
 | Question | Decision |
 |---|---|
-| Entry point | `conncp-wsl config` — a management UI (list / add / edit / remove / check / print / switch client), as in mcp-ssh |
+| Entry point | `conn-mcp-wsl config` — a management UI (list / add / edit / remove / check / print / switch client), as in mcp-ssh |
 | Claude Code scope | **user only** (`~/.claude.json`), as in mcp-ssh |
 | Choosing | arrow-key lists, not typed keywords — mcp-ssh's revision after first use |
 | Add / edit | a settings form, not a question sequence — mcp-ssh's revision: one wrong answer meant walking every question again |
@@ -118,7 +118,7 @@ see mcp-ssh's record for why.
 - **No secrets, no pinning.** Nothing in a WSL entry is secret and nothing connects, so the
   preview is not masked and there is no host key to pin.
 - **Entries start Node directly** with the package's `lib/cli.js` under
-  `<CONNCP_HOME or ~/.conncp>/runtime`. Add/Edit install a missing runtime and
+  `<CONN_MCP_HOME or ~/.connmcp>/runtime`. Add/Edit install a missing runtime and
   offer updates for older versions. Runtime provides
   explicit updates and reviewed conversion of old npx entries; clients must
   reconnect after conversion. The package remains win32-only.

@@ -18,7 +18,7 @@ import type { GuardVerdict, WslHostProfile, WslPolicy } from "@wsl/_types";
 const MAX_INSPECTION_DEPTH = 5;
 
 /**
- * Screens a command for a WSL host: the `conncp-ssh` guard first (catastrophe rules,
+ * Screens a command for a WSL host: the `conn-mcp-ssh` guard first (catastrophe rules,
  * read-only, sudo, allow-list, deny patterns), then what only matters here.
  *
  * The WSL additions exist because one assumption of the base guard does not hold: that
@@ -137,7 +137,7 @@ export function inspectWslPath(distroPath: string, profile: WslHostProfile, acce
 }
 
 /**
- * Applies `conncp-ssh`'s local-path protection to a `/mnt/<drive>/` path by translating
+ * Applies `conn-mcp-ssh`'s local-path protection to a `/mnt/<drive>/` path by translating
  * it to the Windows path it is — the same credential and MCP-configuration rules, the
  * same symlink resolution, so the two servers refuse the same files.
  */
@@ -148,10 +148,10 @@ function inspectMountPath(distroPath: string, access: RemotePathAccess): GuardVe
     }
 
     // Keep the new catalog protected even with an older installed SSH guard library.
-    if(/(^|\/)\.conncp(\/|$)/i.test(windowsPath.replace(/\\/g, "/"))) {
-        return { allowed: false, reason: `conncp connection credentials and guard configuration are protected (reached through ${distroPath})`, offendingText: distroPath };
+    if(/(^|\/)\.connmcp(\/|$)/i.test(windowsPath.replace(/\\/g, "/"))) {
+        return { allowed: false, reason: `conn-mcp connection credentials and guard configuration are protected (reached through ${distroPath})`, offendingText: distroPath };
     }
-    const registryDirectory = process.env.CONNCP_HOME ? path.resolve(process.env.CONNCP_HOME) : path.join(os.homedir(), ".conncp");
+    const registryDirectory = process.env.CONN_MCP_HOME ? path.resolve(process.env.CONN_MCP_HOME) : path.join(os.homedir(), ".connmcp");
     const verdict = inspectLocalPath(windowsPath, access, ["registry.json", "registry.previous.json"].map(file => path.join(registryDirectory, file)));
     if (verdict.allowed == true) {
         return verdict;

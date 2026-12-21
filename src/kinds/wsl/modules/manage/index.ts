@@ -265,7 +265,7 @@ async function manageHost(
 }
 
 /**
- * `npx -y conncp@latest wsl` — an interactive manager for the WSL distros registered in an MCP
+ * `npx -y conn-mcp@latest wsl` — an interactive manager for the WSL distros registered in an MCP
  * client's config. The entries themselves are the menu: pick one to edit, check, copy, print or
  * remove it, or pick an action below them. The `WSL_*` names never have to be typed.
  *
@@ -423,7 +423,7 @@ export async function runTargetConfigCommand(options: ConfigCommandOptions): Pro
     }
 }
 
-/** Kind-specific configuration over the shared conncp catalog. */
+/** Kind-specific configuration over the shared conn-mcp catalog. */
 export async function runConfigCommand(options: ConfigCommandOptions): Promise<number> {
     const management = new ManagedSession({ kind: "wsl", version: SERVER_VERSION, targets: options.targets ?? listConfigTargets(), registryPath: options.registryPath, mode: options.mode, targetId: options.targetId, runtimeOptions: options.runtimeOptions });
     return runTargetConfigCommand({ ...options, targets: [management.target], targetId: undefined, management });

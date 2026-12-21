@@ -6,7 +6,7 @@ import { loadS3Profile } from "@s3/profile";
 import { openDownload, openUpload } from "@s3/local-files";
 
 let directory: string;
-beforeEach(() => { directory = fs.mkdtempSync(path.join(os.tmpdir(), "conn-s3-catalog-path-")); vi.stubEnv("CONNCP_HOME", directory); });
+beforeEach(() => { directory = fs.mkdtempSync(path.join(os.tmpdir(), "conn-s3-catalog-path-")); vi.stubEnv("CONN_MCP_HOME", directory); });
 afterEach(() => {
     vi.unstubAllEnvs();
     expect(path.dirname(directory)).toBe(path.resolve(os.tmpdir()));

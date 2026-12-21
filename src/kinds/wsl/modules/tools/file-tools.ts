@@ -17,7 +17,7 @@ const SESSION_DESCRIPTION = "Session id from wsl_connect. Optional — the file 
  * The distro side is guarded inside the file operations, where the policy lives. The
  * Windows side has no policy — it is the operator's own filesystem — so it is checked
  * here, at the only layer that knows the path came from a tool argument. Same rules as
- * `conncp-ssh`: credentials and the files that define the guards.
+ * `conn-mcp-ssh`: credentials and the files that define the guards.
  *
  * @throws {GuardRejectionError} If the path is protected.
  */

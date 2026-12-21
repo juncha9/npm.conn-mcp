@@ -1,7 +1,7 @@
-export const SERVER_NAME = "conncp-db";
+export const SERVER_NAME = "conn-mcp-db";
 export { PACKAGE_VERSION as SERVER_VERSION } from "@/_defs";
 /** Package identity used to recognize existing MCP entries. */
-export const PACKAGE_NAME = "conncp-db";
+export const PACKAGE_NAME = "conn-mcp-db";
 
 export const DEFAULT_POSTGRES_PORT = 5432;
 export const DEFAULT_SSH_PORT = 22;
@@ -26,7 +26,7 @@ export const POOL_MAX_CLIENTS = 2;
 export const POOL_IDLE_TIMEOUT_MS = 60000;
 /** Shutdown waits this long for the pool and the tunnel to close, then exits anyway — a dead tunnel must not keep the process alive. */
 export const SHUTDOWN_DEADLINE_MS = 5000;
-export const APPLICATION_NAME = "conncp-db";
+export const APPLICATION_NAME = "conn-mcp-db";
 
 export const MAX_PORT = 65535;
 /** Node's setTimeout and PostgreSQL's integer settings both stop at 2^31-1 — past it Node fires after 1 ms and the server refuses the value. */

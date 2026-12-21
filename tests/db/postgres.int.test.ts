@@ -83,7 +83,7 @@ describe.skipIf(TEST_URL == null)("PostgresDriver against a real database", () =
                 "SELECT current_setting('statement_timeout') AS timeout, current_setting('application_name') AS app",
                 { transaction: "commit" }
             );
-            expect(result.statements[0].rows[0]).toEqual({ timeout: "1min", app: "conncp-db" });
+            expect(result.statements[0].rows[0]).toEqual({ timeout: "1min", app: "conn-mcp-db" });
         }
     });
 

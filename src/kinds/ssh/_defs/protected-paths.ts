@@ -19,8 +19,8 @@ import type { CommandRule } from "./command-rules";
  */
 export const PROTECTED_LOCAL_PATH_RULES: CommandRule[] = [
     {
-        pattern: /(^|\/)\.conncp(\/|$)/i,
-        reason: "conncp connection credentials and guard configuration",
+        pattern: /(^|\/)\.connmcp(\/|$)/i,
+        reason: "conn-mcp connection credentials and guard configuration",
     },
     {
         pattern: /(^|\/)\.ssh(\/|$)/i,

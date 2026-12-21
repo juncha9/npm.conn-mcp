@@ -32,7 +32,7 @@ function runCli(args: string[]) {
         }
         env[name] = value;
     }
-    env.CONNCP_HOME = homeDirectory;
+    env.CONN_MCP_HOME = homeDirectory;
     env.CODEX_HOME = path.join(homeDirectory, ".codex");
     env.HOME = homeDirectory;
     env.USERPROFILE = homeDirectory;
@@ -73,7 +73,7 @@ describe("CLI configuration command", () => {
         expect(result.error).toBeUndefined();
         expect(result.status).toBe(1);
         expect(result.stdout).toBe("");
-        expect(result.stderr).toContain("The setup command has been removed. Use npx -y conncp@latest wsl.");
+        expect(result.stderr).toContain("The setup command has been removed. Use npx -y conn-mcp@latest wsl.");
         expect(fs.readFileSync(configPath, "utf8")).toBe(CONFIG_TEXT);
     }, 15_000);
 
@@ -81,7 +81,7 @@ describe("CLI configuration command", () => {
         const result = runCli(["--check"]);
         expect(result.error).toBeUndefined();
         expect(result.status).toBe(1);
-        expect(result.stdout).toContain("or run: npx -y conncp@latest wsl");
+        expect(result.stdout).toContain("or run: npx -y conn-mcp@latest wsl");
         expect(result.stdout).not.toContain("setup");
     }, 15_000);
 });

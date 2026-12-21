@@ -58,7 +58,7 @@ export async function runMenu(options: MenuOptions): Promise<number> {
                 const clients = state.clients;
                 // Migrate registry lives in Runtime; its row there appears only when it can be applied.
                 const runtime = runtimeNotice(registry);
-                const picked: McpId | "register" | "sync" | "runtime" | "quit" = await prompter.select<McpId | "register" | "sync" | "runtime" | "quit">("conncp · Connection setup", [
+                const picked: McpId | "register" | "sync" | "runtime" | "quit" = await prompter.select<McpId | "register" | "sync" | "runtime" | "quit">("conn-mcp · Connection setup", [
                     { value: "db", label: "Database", hint: "PostgreSQL connections" },
                     { value: "ssh", label: "SSH", hint: "Remote hosts" },
                     { value: "wsl", label: "WSL", hint: "Local Linux distros · Windows" },

@@ -14,7 +14,7 @@ vi.mock("@db/modules/manage/connection-check", async (original) => ({
     runConnectionCheck: vi.fn(async () => ({ connected: true, hostKeyFingerprint: "SHA256:test-fingerprint" })),
 }));
 let directory: string;
-beforeEach(() => { directory = fs.mkdtempSync(path.join(os.tmpdir(), "conn-pin-runtime-")); vi.stubEnv("CONNCP_HOME", directory); fs.writeFileSync(path.join(directory, "registry.json"), JSON.stringify({ version: 1, clients: [], connections: {} })); });
+beforeEach(() => { directory = fs.mkdtempSync(path.join(os.tmpdir(), "conn-pin-runtime-")); vi.stubEnv("CONN_MCP_HOME", directory); fs.writeFileSync(path.join(directory, "registry.json"), JSON.stringify({ version: 1, clients: [], connections: {} })); });
 afterEach(async () => {
     vi.unstubAllEnvs();
     await removeTempDirectory(directory, "conn-pin-runtime-");
@@ -27,12 +27,12 @@ describe("runtime preparation before pinning", () => {
         let runtime: GlobalRuntime | null = null;
         const install = vi.fn(async () => {
             if(!success) throw new Error("isolated install failure");
-            runtime = { command: process.execPath, args: [path.join(directory, "runtime", "node_modules", "conncp", "lib", "db.js")], version: "99.0.0", linked: false };
+            runtime = { command: process.execPath, args: [path.join(directory, "runtime", "node_modules", "conn-mcp", "lib", "db.js")], version: "99.0.0", linked: false };
         });
         const runtimeOptions = { find: () => runtime, install };
         const registry = new Registry([target], file, runtimeOptions);
         registry.register(["cursor"]);
-        const entry = { command: "npx", args: ["-y", "conncp-db", ...(custom ? ["--custom"] : [])], env: {"DB_DRIVER":"postgres","DB_HOST":"db.local","DB_NAME":"test","DB_USER":"test","DB_SSH_HOST":"bastion.local","DB_SSH_USER":"test"} };
+        const entry = { command: "npx", args: ["-y", "conn-mcp-db", ...(custom ? ["--custom"] : [])], env: {"DB_DRIVER":"postgres","DB_HOST":"db.local","DB_NAME":"test","DB_USER":"test","DB_SSH_HOST":"bastion.local","DB_SSH_USER":"test"} };
         registry.write("db", "legacy", entry);
         const input = new PassThrough(), output = new PassThrough();
         let text = ""; output.on("data", chunk => { text += chunk; });

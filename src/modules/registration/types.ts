@@ -1,6 +1,6 @@
 import { CLIENT_LABELS } from "../../_defs";
 
-/** Shared by the conncp menu and every kind's config screen in conncp. */
+/** Shared by the conn-mcp menu and every kind's config screen in conn-mcp. */
 export type ClientId = keyof typeof CLIENT_LABELS;
 export type ConfigTargetId = ClientId | "registered";
 export type McpKind = "db" | "ssh" | "wsl" | "s3";

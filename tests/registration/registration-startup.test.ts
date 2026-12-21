@@ -9,9 +9,9 @@ import { Prompter } from "@/modules/registration/prompter";
 import type { McpServerEntry } from "@/modules/registration/types";
 
 let directory: string;
-beforeEach(() => { directory = fs.mkdtempSync(path.join(os.tmpdir(), "conncp startup ")); });
+beforeEach(() => { directory = fs.mkdtempSync(path.join(os.tmpdir(), "conn-mcp startup ")); });
 afterEach(async () => {
-    await removeTempDirectory(directory, "conncp startup ");
+    await removeTempDirectory(directory, "conn-mcp startup ");
 }, 15_000);
 function fixture(mode = "ok"): McpServerEntry {
     const file = path.join(directory, "fixture server.cjs");
@@ -71,7 +71,7 @@ describe("startup check without remote tool calls", () => {
         expect(script).toMatchObject({ ok: false, exitCode: 1 }); expect(script.stderr.length).toBeGreaterThan(0);
     });
     it("keeps the standard runtime path visible while masking custom arguments", async () => {
-        const file = path.join(directory, "node_modules/conncp/lib/db.js");
+        const file = path.join(directory, "node_modules/conn-mcp/lib/db.js");
         const entry = { command: process.execPath, args: [file], env: { DB_PASSWORD: "private-secret" } };
         const result = await checkStartup(entry);
         expect(result.detail).toContain(file);

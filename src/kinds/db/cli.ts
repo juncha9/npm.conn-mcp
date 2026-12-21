@@ -20,13 +20,13 @@ const HELP_TEXT = [
     "  node db.js [--check]",
     "  node db.js --catalog             Load database connections from the shared registry",
     "  node db.js config [--target <client>]",
-    "  node db.js register           Register AI services for all conncp connections",
+    "  node db.js register           Register AI services for all conn-mcp connections",
     "  node db.js sync               Review differences and retry pending changes",
     "  node db.js add <name> [opts]  Save a new database without the menu; add --help lists the options",
-    "  (lib/db.js of the installed conncp; the conncp menu: npx -y conncp@latest)",
+    "  (lib/db.js of the installed conn-mcp; the conn-mcp menu: npx -y conn-mcp@latest)",
     "",
     "Commands:",
-    "  config               Manage the databases in the shared conncp catalog —",
+    "  config               Manage the databases in the shared conn-mcp catalog —",
     "                       list, add, edit, remove, check, print. Asks plain questions,",
     "                       so the DB_* names below never have to be typed.",
     "",
@@ -57,7 +57,7 @@ const HELP_TEXT = [
     `  ${LOG_LEVEL_ENV}     silent | debug | info | warn | error  (default info, written to stderr)`,
     "",
     "The server speaks MCP over stdio; run it from an MCP client, not interactively.",
-    "Catalog: ~/.conncp/registry.json (or $CONNCP_HOME/registry.json) stores settings and passwords in plaintext.",
+    "Catalog: ~/.connmcp/registry.json (or $CONN_MCP_HOME/registry.json) stores settings and passwords in plaintext.",
 ].join("\n");
 
 interface CliArguments {
@@ -119,7 +119,7 @@ function parseArguments(argv: string[]): CliArguments {
  */
 async function runCheckCommand(profile: DbProfile | null): Promise<number> {
     if(profile == null) {
-        process.stdout.write(`No database is registered — set ${DB_ENV.DRIVER} and ${DB_ENV.URL} (or ${DB_ENV.HOST} / ${DB_ENV.NAME} / ${DB_ENV.USER}), or run: npx -y conncp@latest db\n`);
+        process.stdout.write(`No database is registered — set ${DB_ENV.DRIVER} and ${DB_ENV.URL} (or ${DB_ENV.HOST} / ${DB_ENV.NAME} / ${DB_ENV.USER}), or run: npx -y conn-mcp@latest db\n`);
         return 1;
     }
 
@@ -241,6 +241,6 @@ async function main(): Promise<void> {
 main().catch((error) => {
     const _logger = $logger.child({ context: "cli" });
     _logger.error(error, "mcp server failed to start");
-    process.stderr.write(`conncp-db: ${describeError(error)}\n`);
+    process.stderr.write(`conn-mcp-db: ${describeError(error)}\n`);
     exitAfterFlush(1);
 });

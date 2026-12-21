@@ -15,7 +15,7 @@ let runtimeDirectory: string;
 beforeEach(() => {
     runtimeDirectory = fs.mkdtempSync(path.join(os.tmpdir(), "conn-entry-runtime-"));
     vi.spyOn(os, "homedir").mockReturnValue(runtimeDirectory);
-    vi.stubEnv("CONNCP_HOME", runtimeDirectory);
+    vi.stubEnv("CONN_MCP_HOME", runtimeDirectory);
 });
 afterEach(async () => {
     vi.restoreAllMocks(); vi.unstubAllEnvs();
@@ -43,15 +43,15 @@ describe("answersToEntry — what gets written", () => {
 
     it("uses the fallback command when the isolated runtime is missing", () => {
         const entry = answersToEntry(createAnswers());
-        expect(entry.command).toBe("conncp-wsl");
+        expect(entry.command).toBe("conn-mcp-wsl");
         expect(entry.args).toEqual([]);
         expect(isOurEntry(entry)).toBe(true);
     });
 
     it("uses the merged package in the isolated runtime prefix without npx", () => {
-        const root = path.join(runtimeRoot(), "conncp");
+        const root = path.join(runtimeRoot(), "conn-mcp");
         fs.mkdirSync(path.join(root, "lib"), { recursive: true });
-        fs.writeFileSync(path.join(root, "package.json"), JSON.stringify({ name: "conncp", version: "0.5.0" }));
+        fs.writeFileSync(path.join(root, "package.json"), JSON.stringify({ name: "conn-mcp", version: "0.5.0" }));
         const script = path.join(root, "lib", "wsl.js"); fs.writeFileSync(script, "// fixture");
         const entry = answersToEntry(createAnswers());
         expect(entry.command).toBe(process.execPath);
@@ -147,7 +147,7 @@ describe("entryToAnswers — pre-filling an edit", () => {
     it("reads a hand-written boolean spelling, and an absent user as the distro default", () => {
         const answers = entryToAnswers("wsl_ubuntu", {
             command: "npx",
-            args: ["-y", "conncp-wsl"],
+            args: ["-y", "conn-mcp-wsl"],
             env: { WSL_DISTRO: "Ubuntu", WSL_READONLY: "yes", WSL_ALLOW_WINDOWS: "off" },
         });
 
@@ -159,15 +159,15 @@ describe("entryToAnswers — pre-filling an edit", () => {
 
 describe("isOurEntry", () => {
     it("recognizes every way the package is launched", () => {
-        expect(isOurEntry({ command: "npx", args: ["-y", "conncp-wsl"], env: {} })).toBe(true);
-        expect(isOurEntry({ command: "cmd", args: ["/c", "npx", "-y", "conncp-wsl"], env: {} })).toBe(true);
-        expect(isOurEntry({ command: "conncp-wsl", args: [], env: {} })).toBe(true);
-        expect(isOurEntry({ command: "C:\\nodejs\\conncp-wsl.cmd", args: [], env: {} })).toBe(true);
+        expect(isOurEntry({ command: "npx", args: ["-y", "conn-mcp-wsl"], env: {} })).toBe(true);
+        expect(isOurEntry({ command: "cmd", args: ["/c", "npx", "-y", "conn-mcp-wsl"], env: {} })).toBe(true);
+        expect(isOurEntry({ command: "conn-mcp-wsl", args: [], env: {} })).toBe(true);
+        expect(isOurEntry({ command: "C:\\nodejs\\conn-mcp-wsl.cmd", args: [], env: {} })).toBe(true);
     });
 
     it("leaves other servers alone, the SSH sibling included", () => {
         expect(isOurEntry({ command: "postgres-mcp", args: ["--access-mode=unrestricted"], env: {} })).toBe(false);
-        expect(isOurEntry({ command: "cmd", args: ["/c", "npx", "-y", "conncp-ssh"], env: {} })).toBe(false);
+        expect(isOurEntry({ command: "cmd", args: ["/c", "npx", "-y", "conn-mcp-ssh"], env: {} })).toBe(false);
         expect(isOurEntry({ command: "npx", args: ["-y", "@other/mcp-wsl"], env: {} })).toBe(false);
     });
 });

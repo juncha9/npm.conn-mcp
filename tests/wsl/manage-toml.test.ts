@@ -18,7 +18,7 @@ const CODEX_CONFIG = [
     "",
     "[mcp_servers.wsl-ubuntu]",
     "command = \"npx\"",
-    "args = [\"-y\", \"conncp-wsl\"]",
+    "args = [\"-y\", \"conn-mcp-wsl\"]",
     "startup_timeout_sec = 30",
     "",
     "[mcp_servers.wsl-ubuntu.env]",
@@ -35,7 +35,7 @@ const CODEX_CONFIG = [
 
 const NEW_ENTRY: McpServerEntry = {
     command: "npx",
-    args: ["-y", "conncp-wsl"],
+    args: ["-y", "conn-mcp-wsl"],
     env: {
         WSL_DISTRO: "Debian",
         WSL_USER: "ops",
@@ -51,7 +51,7 @@ describe("parseMcpServersToml", () => {
         expect(entries.docs).toEqual({ command: "docs-mcp", args: ["--port", "9000"], env: { DOCS_TOKEN: "abc" } });
         expect(entries["wsl-ubuntu"]).toEqual({
             command: "npx",
-            args: ["-y", "conncp-wsl"],
+            args: ["-y", "conn-mcp-wsl"],
             env: { WSL_DISTRO: "Ubuntu", WSL_USER: "deploy" },
         });
         expect(Object.keys(entries)).toEqual(["docs", "wsl-ubuntu"]);

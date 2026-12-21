@@ -1,5 +1,5 @@
 {
-    "name": "conncp",
+    "name": "conn-mcp",
     "version": "0.1.0",
     "description": "MCP servers that let an AI agent work with databases, SSH hosts, WSL distros and S3 buckets — one package, one setup menu, one shared connection catalog.",
     "keywords": [
@@ -14,22 +14,21 @@
         "wsl",
         "s3",
         "object-storage",
-        "conncp",
-        "conncp-mcp"
+        "conn-mcp"
     ],
     "author": "juncha9 (https://github.com/juncha9)",
     "license": "AGPL-3.0-or-later",
-    "homepage": "https://github.com/juncha9/npm.conncp#readme",
+    "homepage": "https://github.com/juncha9/npm.conn-mcp#readme",
     "bugs": {
-        "url": "https://github.com/juncha9/npm.conncp/issues"
+        "url": "https://github.com/juncha9/npm.conn-mcp/issues"
     },
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/juncha9/npm.conncp.git"
+        "url": "git+https://github.com/juncha9/npm.conn-mcp.git"
     },
     "type": "module",
     "bin": {
-        "conncp": "lib/cli.js"
+        "conn-mcp": "lib/cli.js"
     },
     "files": [
         "lib",

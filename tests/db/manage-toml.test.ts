@@ -18,7 +18,7 @@ const CODEX_CONFIG = [
     "",
     "[mcp_servers.pg_prod]",
     "command = \"npx\"",
-    "args = [\"-y\", \"conncp-db\"]",
+    "args = [\"-y\", \"conn-mcp-db\"]",
     "startup_timeout_sec = 30",
     "",
     "[mcp_servers.pg_prod.env]",
@@ -35,7 +35,7 @@ const CODEX_CONFIG = [
 
 const NEW_ENTRY: McpServerEntry = {
     command: "npx",
-    args: ["-y", "conncp-db"],
+    args: ["-y", "conn-mcp-db"],
     env: {
         DB_HOST: "10.0.0.6",
         DB_USER: "ops",
@@ -51,7 +51,7 @@ describe("parseMcpServersToml", () => {
         expect(entries.docs).toEqual({ command: "docs-mcp", args: ["--port", "9000"], env: { DOCS_TOKEN: "abc" } });
         expect(entries["pg_prod"]).toEqual({
             command: "npx",
-            args: ["-y", "conncp-db"],
+            args: ["-y", "conn-mcp-db"],
             env: { DB_HOST: "10.0.0.5", DB_USER: "deploy" },
         });
         expect(Object.keys(entries)).toEqual(["docs", "pg_prod"]);

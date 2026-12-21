@@ -15,7 +15,7 @@ vi.mock("@s3/_libs/fs-path", async (importOriginal) => ({
     findExecutable: vi.fn(() => "test-claude.exe"),
 }));
 
-const ENTRY: McpServerEntry = { command: "npx", args: ["-y", "conncp-s3"], env: { DB_HOST: "saved-value", SECRET: "sensitive-value" } };
+const ENTRY: McpServerEntry = { command: "npx", args: ["-y", "conn-mcp-s3"], env: { DB_HOST: "saved-value", SECRET: "sensitive-value" } };
 const OLD_HTTP = { type: "http", url: "https://example.invalid/mcp", headers: { Authorization: "Bearer old-value" } };
 let directory: string;
 let configPath: string;

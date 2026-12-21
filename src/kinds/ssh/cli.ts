@@ -77,13 +77,13 @@ const HELP_TEXT = [
     "  node ssh.js [--check]",
     "  node ssh.js --catalog            Load SSH connections from the shared registry",
     "  node ssh.js config [--target <client>]",
-    "  node ssh.js register           Register AI services for all conncp connections",
+    "  node ssh.js register           Register AI services for all conn-mcp connections",
     "  node ssh.js sync               Review differences and retry pending changes",
     "  node ssh.js add <name> [opts]  Save a new host without the menu; add --help lists the options",
-    "  (lib/ssh.js of the installed conncp; the conncp menu: npx -y conncp@latest)",
+    "  (lib/ssh.js of the installed conn-mcp; the conn-mcp menu: npx -y conn-mcp@latest)",
     "",
     "Commands:",
-    "  config               Manage the SSH hosts in the shared conncp catalog —",
+    "  config               Manage the SSH hosts in the shared conn-mcp catalog —",
     "                       list, add, edit, remove, check, print. Asks plain questions,",
     "                       so the SSH_* names below never have to be typed.",
     "",
@@ -121,7 +121,7 @@ const HELP_TEXT = [
     `  ${LOG_LEVEL_ENV}  silent | debug | info | warn | error  (default: info, written to stderr)`,
     "",
     "The server speaks MCP over stdio; run it from an MCP client, not interactively.",
-    "Catalog: ~/.conncp/registry.json (or $CONNCP_HOME/registry.json) stores settings and passwords in plaintext.",
+    "Catalog: ~/.connmcp/registry.json (or $CONN_MCP_HOME/registry.json) stores settings and passwords in plaintext.",
 ].join("\n");
 
 /**
@@ -133,7 +133,7 @@ const HELP_TEXT = [
  */
 async function runCheckCommand(profile: SshHostProfile | null): Promise<number> {
     if (profile == null) {
-        process.stdout.write(`No SSH host is registered — set ${SINGLE_HOST_ENV.HOST} and ${SINGLE_HOST_ENV.USER}, or run: npx -y conncp@latest ssh\n`);
+        process.stdout.write(`No SSH host is registered — set ${SINGLE_HOST_ENV.HOST} and ${SINGLE_HOST_ENV.USER}, or run: npx -y conn-mcp@latest ssh\n`);
         return 1;
     }
 
@@ -149,7 +149,7 @@ async function main(): Promise<void> {
     const _logger = $logger.child({ context: "cli" });
 
     if (process.argv[2] === "setup") {
-        process.stderr.write("The setup command has been removed. Use npx -y conncp@latest ssh.\n");
+        process.stderr.write("The setup command has been removed. Use npx -y conn-mcp@latest ssh.\n");
         process.exitCode = 1;
         return;
     }
@@ -287,6 +287,6 @@ main().catch((error: unknown) => {
         detail = error.message;
     }
 
-    process.stderr.write(`conncp-ssh: ${detail}\n`);
+    process.stderr.write(`conn-mcp-ssh: ${detail}\n`);
     exitAfterFlush(1);
 });

@@ -27,7 +27,7 @@ function tools() {
 
 describe("catalog transfer security evidence", () => {
     it.each(["ssh_upload", "ssh_download"])("blocks the local default catalog through %s", async (name) => {
-        const localPath = path.join(directory, ".conncp", "registry.json");
+        const localPath = path.join(directory, ".connmcp", "registry.json");
         fs.mkdirSync(path.dirname(localPath), { recursive: true }); fs.writeFileSync(localPath, "fixture");
         const result = await tools().get(name)!({ localPath, remotePath: "/tmp/fixture" });
         expect(result.isError).toBe(true);
@@ -37,19 +37,19 @@ describe("catalog transfer security evidence", () => {
 
     it.each(["ssh_upload", "ssh_download"])("protects the configured custom registry, but not its entire directory, through %s", async (name) => {
         const home = path.join(directory, "custom-catalog");
-        vi.stubEnv("CONNCP_HOME", home);
+        vi.stubEnv("CONN_MCP_HOME", home);
         fs.mkdirSync(home); fs.writeFileSync(path.join(home, "registry.json"), "fixture");
         const result = await tools().get(name)!({ localPath: path.join(home, "registry.json"), remotePath: "/tmp/fixture" });
         expect(result.isError).toBe(true);
         expect(transfer).not.toHaveBeenCalled();
         for(const access of ["read", "write"] as const) expect(inspectLocalPath(path.join(home, "backup.json"), access).allowed).toBe(true);
         for(const access of ["read", "write"] as const) expect(inspectLocalPath(path.join(home, "registry.previous.json"), access).allowed).toBe(false);
-        vi.stubEnv("CONNCP_HOME", "");
+        vi.stubEnv("CONN_MCP_HOME", "");
         expect(inspectLocalPath(path.join(home, "registry.json"), "read").allowed).toBe(true);
     });
 
     it.each(["read", "write"] as const)("remote catalog paths have no special exclusion for %s access", (access) => {
-        const remote = "/home/user/.conncp/registry.json";
+        const remote = "/home/user/.connmcp/registry.json";
         expect(inspectRemotePath(remote, createPolicy(), access).allowed).toBe(true);
         expect(inspectRemotePath(remote, createPolicy({ allowedPaths: ["/srv/app"] }), access).allowed).toBe(false);
     });

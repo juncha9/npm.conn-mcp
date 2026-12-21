@@ -2,7 +2,7 @@
 
 ## Shared registration update
 
-`config` now manages a shared user catalog and applies changes to all services selected in `register`. Each package independently provides `register`, `config` and `sync`; the optional `conncp` helper is not a dependency. The earlier Switch/Copy menus below describe the original target-specific manager, which remains an internal form adapter. Common registration code is bundled from `src/modules/registration`.
+`config` now manages a shared user catalog and applies changes to all services selected in `register`. Each package independently provides `register`, `config` and `sync`; the optional `conn-mcp` helper is not a dependency. The earlier Switch/Copy menus below describe the original target-specific manager, which remains an internal form adapter. Common registration code is bundled from `src/modules/registration`.
 
 Status: **implemented**, 2026-10-11. Updated for **0.1.5**, 2026-10-13: `config` is the only configuration command; the former `setup` command exits with code 1 and a reminder to use `config`.
 
@@ -18,7 +18,7 @@ own JSON files.
 
 | Question | Decision |
 |---|---|
-| Entry point | `conncp-ssh config` — a management UI (list / add / edit / remove / check / print / switch client), not a one-shot wizard |
+| Entry point | `conn-mcp-ssh config` — a management UI (list / add / edit / remove / check / print / switch client), not a one-shot wizard |
 | Claude Code scope | **user only** (`~/.claude.json`). Project `.mcp.json` dropped — an SSH host belongs to a person, not a repo |
 | Paste-ready output | yes — Print shows JSON, a Codex TOML table and a `claude mcp add-json` line |
 | Flags | `--target <client>` only. No `--host` / `--user` flags: they would bring back the names the wizard hides |
@@ -121,7 +121,7 @@ use, and additional dependencies increase the installation footprint.
   looks like.
 - **Secrets** are masked in the preview and shown in the print view, which exists to be copied.
 - **Runtime** entries use Node and the package's `lib/cli.js` under
-  `<CONNCP_HOME or ~/.conncp>/runtime`, including on Windows. Add/Edit install
+  `<CONN_MCP_HOME or ~/.connmcp>/runtime`, including on Windows. Add/Edit install
   a missing runtime and offer updates for older versions. Host-key saves check
   installation before writing. Runtime provides updates and conversion of old
   npx entries; clients must reconnect after conversion.

@@ -2,7 +2,7 @@ import type { AddField } from "@/modules/registration/add-command";
 import { SINGLE_HOST_ENV } from "@ssh/_defs";
 
 /**
- * What `conncp add ssh` can set: the setup form's settings, minus SSH_PROXY_COMMAND.
+ * What `conn-mcp add ssh` can set: the setup form's settings, minus SSH_PROXY_COMMAND.
  * That one runs through the local shell on every connection, so it stays in the setup menu.
  */
 export const ADD_FIELDS: AddField[] = [

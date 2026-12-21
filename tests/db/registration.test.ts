@@ -16,7 +16,7 @@ let directory: string;
 let registry: Registry;
 let json: ConfigTarget;
 let toml: ConfigTarget;
-const entry = (host = "database.local"): McpServerEntry => ({ command: "npx", args: ["-y", "conncp-db"], env: { DB_HOST: host, DB_NAME: "app", DB_USER: "user", DB_DRIVER: "postgres", DB_PASSWORD: "test-secret" } });
+const entry = (host = "database.local"): McpServerEntry => ({ command: "npx", args: ["-y", "conn-mcp-db"], env: { DB_HOST: host, DB_NAME: "app", DB_USER: "user", DB_DRIVER: "postgres", DB_PASSWORD: "test-secret" } });
 
 beforeEach(() => {
     directory = fs.mkdtempSync(path.join(os.tmpdir(), "conn-register-"));
@@ -31,7 +31,7 @@ beforeEach(() => {
         writeEntry: (name, value) => { updateConfigFile(file, (text) => writeMcpServerToml(text, name, value)); return { status: "written", detail: file }; },
         removeEntry: (name) => { updateConfigFile(file, (text) => writeMcpServerToml(text, name, null)); return { status: "written", detail: file }; },
     };
-    registry = new Registry([json, toml], path.join(directory, "registry.json"), { find: (kind) => ({ command: process.execPath, args: [path.join(directory, "node_modules", "conncp", "lib", `${kind}.js`)], version: "1.0.0", linked: false }) });
+    registry = new Registry([json, toml], path.join(directory, "registry.json"), { find: (kind) => ({ command: process.execPath, args: [path.join(directory, "node_modules", "conn-mcp", "lib", `${kind}.js`)], version: "1.0.0", linked: false }) });
 });
 afterEach(async () => {
     await removeTempDirectory(directory, "conn-register-");
@@ -91,7 +91,7 @@ describe("independent shared registration", () => {
         const text = await screen(["a", "y", "y", "0", "b", "b"], (prompter) => registrationMenu(prompter, registry));
         expect(text).toContain("Compare settings for 1 connection(s) now?");
         expect(text).toContain("Only the description differs; connection settings match.");
-        expect(text).toContain("[1] Saved in conncp");
+        expect(text).toContain("[1] Saved in conn-mcp");
         expect(text).toContain("[2] Currently in Codex");
         expect(text).toContain("New description");
         expect(text).toContain("Use 2: Codex -> all 2 services");
@@ -132,7 +132,7 @@ describe("independent shared registration", () => {
         registry.write("db", "app-db", entry());
         const standaloneSsh = new Registry([json, toml], registry.file);
         expect(standaloneSsh.read().clients).toEqual(["cursor"]);
-        standaloneSsh.write("ssh", "host", { command: "npx", args: ["-y", "conncp-ssh"], env: { SSH_HOST: "host", SSH_USER: "user" } });
+        standaloneSsh.write("ssh", "host", { command: "npx", args: ["-y", "conn-mcp-ssh"], env: { SSH_HOST: "host", SSH_USER: "user" } });
         standaloneSsh.register(["cursor", "codex"]);
         expect(Object.keys(toml.readEntries())).toEqual(["app-db", "host"]);
         expect(registry.target("db").readEntries()).toHaveProperty("app-db");
@@ -210,14 +210,14 @@ describe("independent shared registration", () => {
         registry.register(["cursor"]);
         registry.write("db", "__proto__", entry());
         expect(Object.hasOwn(json.readEntries(), "__proto__")).toBe(true);
-        expect(() => registry.write("ssh", "__proto__", { command: "conncp-ssh", args: [], env: {} })).toThrow(/another MCP/);
+        expect(() => registry.write("ssh", "__proto__", { command: "conn-mcp-ssh", args: [], env: {} })).toThrow(/another MCP/);
         expect(Object.getPrototypeOf({})).toBe(Object.prototype);
     });
 
     it("rejects an unsupported catalog version and an overlapping editor", () => {
         registry.register([]);
         fs.writeFileSync(registry.file + ".lock", String(process.pid));
-        expect(() => registry.write("db", "app-db", entry())).toThrow(/Another conncp/);
+        expect(() => registry.write("db", "app-db", entry())).toThrow(/Another conn-mcp/);
         fs.unlinkSync(registry.file + ".lock");
         fs.writeFileSync(registry.file, '{"version":99}');
         expect(() => registry.register(["cursor"])).toThrow(/Unsupported/);
@@ -269,9 +269,9 @@ describe("independent shared registration", () => {
         expect(registry.candidates(undefined, ["cursor", "codex"]).entries).toHaveLength(2);
         expect(fs.readFileSync(registry.file, "utf8")).toBe(JSON.stringify({ version: 1, clients: [], connections: {} }));
         const text = await screen(["cursor", "codex", "a", "y"], (prompter) => registrationMenu(prompter, registry));
-        expect(text).toContain("1 existing conncp");
+        expect(text).toContain("1 existing conn-mcp");
         expect(text).toMatch(/Imported\s+1 connection\s+saved in the shared catalog/);
-        expect(text).not.toContain("Review existing conncp connections to import?");
+        expect(text).not.toContain("Review existing conn-mcp connections to import?");
         expect(text).not.toContain("test-secret");
         expect(Object.keys(registry.target("db").readEntries())).toEqual(["legacy-db"]);
         expect(fs.readFileSync(json.location, "utf8")).toBe(beforeJson);
@@ -352,21 +352,21 @@ describe("independent shared registration", () => {
         registry.write("db", "app-db", entry());
         json.writeEntry("app-db", entry("edited.local"));
         const text = await screen(["0", "client", "y"], (prompter) => syncMenu(prompter, registry));
-        expect(text).toMatch(/Save version\s+Cursor\s+in conncp/);
+        expect(text).toMatch(/Save version\s+Cursor\s+in conn-mcp/);
         expect(text).toMatch(/Apply to\s+Cursor · Codex/);
-        expect(text).toContain("Save in conncp and sync 2 services?");
+        expect(text).toContain("Save in conn-mcp and sync 2 services?");
         expect(text).not.toContain("test-secret");
         expect(toml.readEntries()["app-db"].env.DB_HOST).toBe("edited.local");
     });
 
-    it("shows the conncp-to-service direction and leaves the service unchanged when confirmation is declined", async () => {
+    it("shows the conn-mcp-to-service direction and leaves the service unchanged when confirmation is declined", async () => {
         registry.register(["cursor", "codex"]);
         registry.write("db", "app-db", entry());
         toml.writeEntry("app-db", entry("edited.local"));
         const before = fs.readFileSync(toml.location, "utf8");
         const text = await screen(["0", "shared", "n", "b"], (prompter) => syncMenu(prompter, registry));
-        expect(text).toContain("Use 1: conncp -> Codex");
-        expect(text).toMatch(/Keep version\s+conncp\s+apply settings to Codex/);
+        expect(text).toContain("Use 1: conn-mcp -> Codex");
+        expect(text).toMatch(/Keep version\s+conn-mcp\s+apply settings to Codex/);
         expect(text).toContain("Update Codex with version 1?");
         expect(fs.readFileSync(toml.location, "utf8")).toBe(before);
         await screen(["0", "shared", "y"], (prompter) => syncMenu(prompter, registry));
@@ -395,7 +395,7 @@ describe("independent shared registration", () => {
         const text = await screen(["0", "client", "y"], (prompter) => syncMenu(prompter, registry));
         expect(text).toMatch(/Action\s+Remove connection/);
         expect(text).toContain("Restore from Codex");
-        expect(text).toContain("Save in conncp and sync 2 services?");
+        expect(text).toContain("Save in conn-mcp and sync 2 services?");
         expect(json.readEntries()["app-db"]).toEqual(entry("edited.local"));
         expect(toml.readEntries()["app-db"]).toEqual(entry("edited.local"));
     });

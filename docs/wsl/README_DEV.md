@@ -10,14 +10,14 @@ The DB registration directory is the baseline. Run `node scripts/sync-registrati
 
 Release in this order:
 
-1. Publish `conncp-ssh` with conncp registry protection first, after its tests, build, package inspection, reviewed commit and release gate pass.
-2. Raise `conncp-wsl`'s SSH dependency minimum to that published protected release, remove ranges permitting SSH 0.1.9, and refresh its lockfile and local dependency. WSL's release gate calls the installed SSH guard against `.conncp` reads and writes; the current SSH 0.1.9 must fail, regardless of the WSL version.
+1. Publish `conn-mcp-ssh` with conn-mcp registry protection first, after its tests, build, package inspection, reviewed commit and release gate pass.
+2. Raise `conn-mcp-wsl`'s SSH dependency minimum to that published protected release, remove ranges permitting SSH 0.1.9, and refresh its lockfile and local dependency. WSL's release gate calls the installed SSH guard against `.connmcp` reads and writes; the current SSH 0.1.9 must fail, regardless of the WSL version.
 3. Validate and publish WSL, then the DB and S3 servers. Align each manifest, lockfile and `SERVER_VERSION`, synchronize registration, and commit reviewed release changes before running the gate.
-4. Publish the optional `conncp` launcher last, once every child can be installed from npm.
+4. Publish the optional `conn-mcp` launcher last, once every child can be installed from npm.
 
 The guard never commits, installs dependencies or publishes. `npm pack --dry-run` inspects contents without invoking this publish-only gate.
 
-Sibling of [`conncp-ssh`](https://github.com/juncha9/npm.conncp-ssh) — same layout, same build, same tool surface with `ssh_` → `wsl_`.
+Sibling of [`conn-mcp-ssh`](https://github.com/juncha9/npm.conn-mcp-ssh) — same layout, same build, same tool surface with `ssh_` → `wsl_`.
 
 ## 🧑‍💻 Commands
 
@@ -42,7 +42,7 @@ src/
 ├── _libs/       stderr logger, text + path helpers
 ├── modules/
 │   ├── config/  WSL_* readers, profile builder
-│   ├── guard/   the WSL additions over conncp-ssh's guard
+│   ├── guard/   the WSL additions over conn-mcp-ssh's guard
 │   ├── manage/  the `config` command: prompts, settings form, per-client config writers
 │   ├── wsl/     wsl.exe process runner, session manager, file operations, distro status
 │   └── tools/   MCP tool registration, output formatting
@@ -53,13 +53,13 @@ src/
 
 ## 🏗️ Design decisions
 
-### What is reused from conncp-ssh and what is not
+### What is reused from conn-mcp-ssh and what is not
 
 Reused as a dependency: `inspectCommand`, `inspectRemotePath`, `inspectLocalPath`, `inspectWorkingDirectory`, `canonicalizeCommand`, the segment analysis helpers, `GuardRejectionError`, and the `SshPolicy` type (as `WslPolicy`, with `connectTimeoutMs` carried as 0). Two servers that refuse different things would need two sets of agent instructions.
 
 Re-implemented: the `cd` wrapper and `$PWD` marker (not exported by mcp-ssh), the logger (its own env var), the text helpers. Written fresh: everything that touched ssh2.
 
-Since WSL 0.3.1, the dependency requires `conncp-ssh` ^0.3.1, the first release whose local transfer guard blocks the conncp catalog; the lockfile pins the published 0.3.1. WSL 0.1.6–0.2.x accepted SSH >=0.1.9. That package loads `ssh2` only when an SSH connection is opened, so reusing its guards no longer initializes the SSH/crypto runtime. The guard implementation stays shared. `tests/startup-loading.test.ts` checks a fresh process before and after guard checks and command execution, substituting a Node process for `wsl.exe` so the test never starts a distro.
+Since WSL 0.3.1, the dependency requires `conn-mcp-ssh` ^0.3.1, the first release whose local transfer guard blocks the conn-mcp catalog; the lockfile pins the published 0.3.1. WSL 0.1.6–0.2.x accepted SSH >=0.1.9. That package loads `ssh2` only when an SSH connection is opened, so reusing its guards no longer initializes the SSH/crypto runtime. The guard implementation stays shared. `tests/startup-loading.test.ts` checks a fresh process before and after guard checks and command execution, substituting a Node process for `wsl.exe` so the test never starts a distro.
 
 On Windows with Node 24.19.0, three fresh built-library processes per version measured median Private Bytes of 47.92 → 44.88 MiB and RSS of 79.74 → 73.21 MiB after constructing a configured server. The comparison used SSH dependency 0.0.2 versus 0.1.9, with no WSL commands or npm wrapper. These are local startup samples, not a fixed memory budget or a measurement of WSL VM memory. The `ssh2` module was loaded in every old sample and absent in every new sample.
 
@@ -93,7 +93,7 @@ Each call is its own process, so there is nothing to keep open. A session serial
 
 ### `config` is mcp-ssh's manager with a WSL form
 
-`conncp-ssh` does not export its `config` machinery, so the client-agnostic half is copied: `prompter.ts` (arrow-key lists and a raw-mode line editor on a TTY, so Esc is seen everywhere; numbered lists off one), `targets/` (Claude Code through `claude mcp`, Codex by TOML section rewrite, plain `mcpServers` JSON files) and the menu loop. The package is win32-only; managed entries start Node directly using the dedicated conncp runtime installation. A fix to one of those files almost certainly belongs in both packages.
+`conn-mcp-ssh` does not export its `config` machinery, so the client-agnostic half is copied: `prompter.ts` (arrow-key lists and a raw-mode line editor on a TTY, so Esc is seen everywhere; numbered lists off one), `targets/` (Claude Code through `claude mcp`, Codex by TOML section rewrite, plain `mcpServers` JSON files) and the menu loop. The package is win32-only; managed entries start Node directly using the dedicated conn-mcp runtime installation. A fix to one of those files almost certainly belongs in both packages.
 
 Written fresh: the settings form (`host-form.ts`) and the entry mapping. There is no connection, so the SSH settings (port, auth, route) and host-key pinning are gone, and so are the rows a choice brings with it — every WSL row is always shown. The distro is picked from `listDistros()` — the `wsl -l -v` rows, matched case-insensitively and written as wsl.exe spells it — and a typed name that is not listed needs an explicit yes. A new entry starts on the default distro, so Save alone writes a complete entry. `WSL_ALLOW_WINDOWS` starts locked, for the reason the server defaults it off.
 
@@ -107,7 +107,7 @@ When the MCP client dies, every pipe the server holds dies with it. stdin's EOF 
 the first log line of that shutdown goes to a stderr nobody reads: on Windows the write fails
 asynchronously with EPIPE as an `'error'` event on `process.stderr`. The logger owns one listener for
 that event and drops every later line (`stderrBroken`), so the failure is never logged — logging it
-was the loop that kept `conncp-db` 0.1.1 behind at 100% CPU, measured 2026-10-13 under Claude
+was the loop that kept `conn-mcp-db` 0.1.1 behind at 100% CPU, measured 2026-10-13 under Claude
 Code's `cmd /c` launch. Here the exit used to win the race because `shutdown()` is synchronous; the
 guard removes the race, the `uncaughtException` handler keeps one session's stray error from ending the
 client's whole tool set, and `SHUTDOWN_DEADLINE_MS` (5 s) exits regardless of what the transport or a
@@ -129,7 +129,7 @@ expects it gone within 5 s of the client's death.
 | `manage-prompter.test.ts` | Arrow-key lists, the line editor, secret input and Esc as "back" on a simulated TTY; the numbered fallback off one |
 | `manage-cli-shim.test.ts` | Windows only — a JSON payload through npm's `.cmd` shim template, byte for byte |
 
-The live file, and the one live case in `manage-command.test.ts`, are skipped unless `MCP_WSL_TEST_DISTRO` names an installed distro on a Windows machine. The live file creates and removes `/tmp/conncp-wsl-test-<pid>` in that distro.
+The live file, and the one live case in `manage-command.test.ts`, are skipped unless `MCP_WSL_TEST_DISTRO` names an installed distro on a Windows machine. The live file creates and removes `/tmp/conn-mcp-wsl-test-<pid>` in that distro.
 
 To include them, choose a distro from `wsl -l -v` and an existing Linux user (`MCP_WSL_TEST_USER` defaults to `root`):
 
@@ -148,7 +148,7 @@ Remove-Item Env:MCP_WSL_TEST_DISTRO, Env:MCP_WSL_TEST_USER -ErrorAction Silently
 ## 📚 Embedding as a library
 
 ```typescript
-import { createWslMcpServer } from "conncp-wsl";
+import { createWslMcpServer } from "conn-mcp-wsl";
 
 const instance = createWslMcpServer();      // reads WSL_* from this process's environment
 await instance.server.connect(myTransport);
@@ -177,7 +177,7 @@ npm pack --dry-run
 
 Check that the CLI prints the release version and the package preview contains the built `lib/` files, `README.md`, `CHANGELOG.md`, `LICENSE` and `NOTICE`. After reviewing the changes and package contents, publish with `npm publish`.
 
-When an SSH guard change matters to WSL, publish that `conncp-ssh` version first, then raise WSL's dependency minimum to it and refresh the lockfile. 0.3.1 did this for the catalog guard (`^0.3.1`).
+When an SSH guard change matters to WSL, publish that `conn-mcp-ssh` version first, then raise WSL's dependency minimum to it and refresh the lockfile. 0.3.1 did this for the catalog guard (`^0.3.1`).
 
 ## Registration code
 
@@ -185,18 +185,18 @@ The local `src/modules/registration` copy is bundled into this package. It needs
 
 ## Link the development runtime
 
-The server installation is independent of the active Node version: `<CONNCP_HOME or ~/.conncp>/runtime`. After building the checkout, use npm's global layout with this explicit prefix; a plain `npm link` in the default Node prefix is not discovered as the managed runtime.
+The server installation is independent of the active Node version: `<CONN_MCP_HOME or ~/.connmcp>/runtime`. After building the checkout, use npm's global layout with this explicit prefix; a plain `npm link` in the default Node prefix is not discovered as the managed runtime.
 
 From this checkout in PowerShell:
 
 ```powershell
 npm run build
-$connRuntime = if ($env:CONNCP_HOME) { Join-Path $env:CONNCP_HOME "runtime" } else { Join-Path $env:USERPROFILE ".conncp/runtime" }
+$connRuntime = if ($env:CONN_MCP_HOME) { Join-Path $env:CONN_MCP_HOME "runtime" } else { Join-Path $env:USERPROFILE ".connmcp/runtime" }
 npm install --global --prefix $connRuntime .
 node lib/cli.js config
 ```
 
-For macOS/Linux, use `npm install --global --prefix "${CONNCP_HOME:-$HOME/.conncp}/runtime" "$PWD"` after building (WSL server execution still requires Windows). The package is linked into the prefix without moving the source checkout. Runtime shows **linked development checkout**, hides Update and skips version-update prompts. Rebuild the source to change the running code, then reconnect AI clients. Use Runtime > Use for existing connections to migrate older npm/npx launch paths.
+For macOS/Linux, use `npm install --global --prefix "${CONN_MCP_HOME:-$HOME/.conn-mcp}/runtime" "$PWD"` after building (WSL server execution still requires Windows). The package is linked into the prefix without moving the source checkout. Runtime shows **linked development checkout**, hides Update and skips version-update prompts. Rebuild the source to change the running code, then reconnect AI clients. Use Runtime > Use for existing connections to migrate older npm/npx launch paths.
 
 ## Session-server compatibility
 

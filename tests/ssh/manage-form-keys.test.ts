@@ -40,7 +40,7 @@ function openForm(existing?: HostSetupAnswers) {
     output.on("data", (chunk: Buffer) => { written += chunk.toString(); });
 
     const prompter = new Prompter(input, output);
-    const result = runHostForm(prompter, output, { existing: existing, takenNames: [], destination: "the conncp catalog" });
+    const result = runHostForm(prompter, output, { existing: existing, takenNames: [], destination: "the conn-mcp catalog" });
 
     const press = async (...keys: string[]): Promise<void> => {
         for (const key of keys) {

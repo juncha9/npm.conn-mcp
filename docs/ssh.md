@@ -1,42 +1,42 @@
 # SSH
 
-Remote commands, working-directory sessions and SFTP file transfers through a registered SSH connection. Included in the single `conncp` package.
+Remote commands, working-directory sessions and SFTP file transfers through a registered SSH connection. Included in the single `conn-mcp` package.
 
 ## Set up
 
 Follow [Install and set up](../README.md#install-and-set-up), then open SSH from the main menu or run:
 
 ```sh
-npx -y conncp@latest ssh
+npx -y conn-mcp@latest ssh
 ```
 
-Use the main `conncp` menu for Register and Sync, with import inside Sync. Runtime contains installation, updates and migration. Connections are grouped into one `conncp_<kind>` entry in each AI service. This kind's screen manages its saved connections. See the shared [upgrade guide](../README.md#upgrading-from-03x-to-040), [how connections appear](../README.md#how-connections-appear-in-ai-services) and [catalog security](../README.md#catalog-security-and-recovery).
+Use the main `conn-mcp` menu for Register and Sync, with import inside Sync. Runtime contains installation, updates and migration. Connections are grouped into one `conn_<kind>` entry in each AI service. This kind's screen manages its saved connections. See the shared [upgrade guide](../README.md#upgrading-from-03x-to-040), [how connections appear](../README.md#how-connections-appear-in-ai-services) and [catalog security](../README.md#catalog-security-and-recovery).
 
-In 0.3.x and earlier this server was distributed as `conncp-ssh` with an `conncp-ssh` command. Version 0.4.0 uses `conncp` and the single `conncp` command.
+In 0.3.x and earlier this server was distributed as `conn-mcp-ssh` with an `conn-mcp-ssh` command. Version 0.4.0 uses `conn-mcp` and the single `conn-mcp` command.
 
 ## Add from the command line
 
 With 0.5.0 or later, after registering an AI service and installing the runtime, add a new host without the setup menu:
 
 ```sh
-conncp add ssh example_host --host host.example.com --user deploy --password --readonly
+conn-mcp add ssh example_host --host host.example.com --user deploy --password --readonly
 ```
 
-`--password` reads a hidden terminal prompt, or one line on stdin; never put its value in an argument. Other secret flags work the same way, in option order. Writes are allowed unless `--readonly` is given. Run `conncp add ssh --help` for the allowed options. Use the setup menu for proxy commands (`SSH_PROXY_COMMAND`) and separate jump-host credentials beyond the listed options. Advanced policy settings are not exposed by `add`.
+`--password` reads a hidden terminal prompt, or one line on stdin; never put its value in an argument. Other secret flags work the same way, in option order. Writes are allowed unless `--readonly` is given. Run `conn-mcp add ssh --help` for the allowed options. Use the setup menu for proxy commands (`SSH_PROXY_COMMAND`) and separate jump-host credentials beyond the listed options. Advanced policy settings are not exposed by `add`.
 
 The command accepts new names only and prints one JSON result. A saved connection can still report a failed startup check; read `saved`, `ok` and the exit code before reconnecting your AI client.
 
 ## Managed server entry
 
-Setup uses one grouped `conncp_ssh` entry per AI client session. Setup writes a direct Node launch like this:
+Setup uses one grouped `conn_ssh` entry per AI client session. Setup writes a direct Node launch like this:
 
 ```json
 {
   "mcpServers": {
-    "conncp_ssh": {
+    "conn_ssh": {
       "command": "node",
       "args": [
-        "/path/to/node_modules/conncp/lib/ssh.js",
+        "/path/to/node_modules/conn-mcp/lib/ssh.js",
         "--catalog"
       ]
     }
@@ -48,7 +48,7 @@ Replace the example path with the installed script shown by your runtime; [runti
 
 ## Minimum working configuration
 
-These examples show direct, single-connection startup from environment variables without `--catalog`. Setup always groups connections: enter the same values in setup, or use Register/Import to bring existing manual entries into the catalog and replace them with the grouped `conncp_ssh` entry. Install the runtime before using a manual entry, and replace paths and credentials with your own.
+These examples show direct, single-connection startup from environment variables without `--catalog`. Setup always groups connections: enter the same values in setup, or use Register/Import to bring existing manual entries into the catalog and replace them with the grouped `conn_ssh` entry. Install the runtime before using a manual entry, and replace paths and credentials with your own.
 
 For a direct SSH connection using a private key, use this MCP client entry. Replace the host, user and key path with your own. The SSH server must be reachable on port `22`, and the matching public key must already be authorized for that user.
 
@@ -57,7 +57,7 @@ For a direct SSH connection using a private key, use this MCP client entry. Repl
     "mcpServers": {
         "ssh": {
             "command": "node",
-            "args": ["/path/to/node_modules/conncp/lib/ssh.js"],
+            "args": ["/path/to/node_modules/conn-mcp/lib/ssh.js"],
             "env": {
                 "SSH_HOST": "ssh.example.com",
                 "SSH_USER": "deploy",
@@ -111,7 +111,7 @@ Authentication is tried in this order: **private key by path** (with `SSH_PASSPH
 {
     "mcpServers": {
         "ssh-dev": {
-            "command": "node", "args": ["/path/to/node_modules/conncp/lib/ssh.js"],
+            "command": "node", "args": ["/path/to/node_modules/conn-mcp/lib/ssh.js"],
             "env": {
                 "SSH_HOST": "10.0.16.12", "SSH_USER": "ubuntu", "SSH_KEY": "~/.ssh/id_ed25519",
                 "SSH_JUMP_HOST": "dev-ak-ssh.example.com",
@@ -160,17 +160,17 @@ Lists are comma-separated and booleans also accept `1`/`0`, `yes`/`no`, `on`/`of
 
 ### Several hosts
 
-Add hosts in setup to share one grouped server with connection-prefixed tools. The JSON below illustrates manual environment-based launches, each targeting one host with its own policy. Setup imports these connection settings and replaces the separate entries with `conncp_ssh`:
+Add hosts in setup to share one grouped server with connection-prefixed tools. The JSON below illustrates manual environment-based launches, each targeting one host with its own policy. Setup imports these connection settings and replaces the separate entries with `conn_ssh`:
 
 ```json
 {
     "mcpServers": {
         "ssh-prod": {
-            "command": "node", "args": ["/path/to/node_modules/conncp/lib/ssh.js"],
+            "command": "node", "args": ["/path/to/node_modules/conn-mcp/lib/ssh.js"],
             "env": { "SSH_HOST": "ssh.example.com", "SSH_USER": "deploy", "SSH_READONLY": "true" }
         },
         "ssh-dev": {
-            "command": "node", "args": ["/path/to/node_modules/conncp/lib/ssh.js"],
+            "command": "node", "args": ["/path/to/node_modules/conn-mcp/lib/ssh.js"],
             "env": { "SSH_HOST": "dev.example.com", "SSH_USER": "ubuntu" }
         }
     }
@@ -180,7 +180,7 @@ Add hosts in setup to share one grouped server with connection-prefixed tools. T
 ### Check it before wiring it up
 
 ```bash
-node "/path/to/node_modules/conncp/lib/ssh.js" --check
+node "/path/to/node_modules/conn-mcp/lib/ssh.js" --check
 ```
 
 Connects to the configured host and reports what happened — exit code 0 when it is reachable. Otherwise a setup mistake is indistinguishable from a policy rejection when the agent tries something. Warnings still print during the check (a missing key file, the proxy command's stderr); add `SSH_MCP_LOG_LEVEL=debug` to see the handshake.

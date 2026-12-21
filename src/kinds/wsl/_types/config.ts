@@ -3,7 +3,7 @@ import type { SshPolicy } from "@ssh/index";
 /**
  * Guard rules applied to every command / file operation in the distro.
  *
- * The `conncp-ssh` policy verbatim, so its guards accept it unchanged. `connectTimeoutMs`
+ * The `conn-mcp-ssh` policy verbatim, so its guards accept it unchanged. `connectTimeoutMs`
  * has no meaning here (nothing connects) and is carried as 0.
  */
 export type WslPolicy = SshPolicy;

@@ -1,4 +1,4 @@
-# conncp
+# conn-mcp
 
 MCP servers for PostgreSQL databases, SSH hosts, Windows Subsystem for Linux (WSL) and S3 buckets, with one setup menu and one shared connection catalog.
 
@@ -9,10 +9,10 @@ Requires **Node.js 22+ and npm**. WSL runs on Windows with an installed Linux di
 ## Install and set up
 
 ```sh
-npx -y conncp@latest
+npx -y conn-mcp@latest
 ```
 
-1. Open **Runtime** and choose **Install conncp**. This installs one runtime for all four kinds.
+1. Open **Runtime** and choose **Install conn-mcp**. This installs one runtime for all four kinds.
 2. Open **Register**, select the AI services you use, then choose **Apply registration** and confirm the review.
 3. Open **Database**, **SSH**, **WSL** or **S3**, add a connection and save it. The kind's screen contains its connections and a Back action; shared settings are in the main menu.
 4. Restart or reconnect your AI clients to load the saved connections.
@@ -22,22 +22,22 @@ Add requires at least one registered service. Existing matching connections are 
 You can open a kind's setup directly:
 
 ```sh
-npx -y conncp@latest db
-npx -y conncp@latest ssh
-npx -y conncp@latest wsl
-npx -y conncp@latest s3
+npx -y conn-mcp@latest db
+npx -y conn-mcp@latest ssh
+npx -y conn-mcp@latest wsl
+npx -y conn-mcp@latest s3
 ```
 
 To install the setup command globally instead:
 
 ```sh
-npm install -g conncp@latest
-conncp
+npm install -g conn-mcp@latest
+conn-mcp
 ```
 
-`conncp setup` and `conncp config` open the same main menu. `conncp register` and `conncp sync` open the shared registration and comparison screens. `--target codex` preselects Codex in Register; saves still apply to all registered services. Run `conncp --help` for the command reference.
+`conn-mcp setup` and `conn-mcp config` open the same main menu. `conn-mcp register` and `conn-mcp sync` open the shared registration and comparison screens. `--target codex` preselects Codex in Register; saves still apply to all registered services. Run `conn-mcp --help` for the command reference.
 
-The package exposes **one command, `conncp`**. Database, SSH, WSL and S3 servers have separate entry files inside the same package; they do not need separate npm installations.
+The package exposes **one command, `conn-mcp`**. Database, SSH, WSL and S3 servers have separate entry files inside the same package; they do not need separate npm installations.
 
 ## Choose a connection kind
 
@@ -59,46 +59,46 @@ List objects, inspect and edit UTF-8 content, and upload or download files in on
 
 ## Runtime and updates
 
-**Runtime** installs and updates the single `conncp` runtime. Choose **Check for updates**, then **Update to <version>** when a newer release is available. Opening the main menu does not query npm: **Update available <version>** means the installed runtime is older than the setup version already running. A linked development installation is shown as such and is never offered an update.
+**Runtime** installs and updates the single `conn-mcp` runtime. Choose **Check for updates**, then **Update to <version>** when a newer release is available. Opening the main menu does not query npm: **Update available <version>** means the installed runtime is older than the setup version already running. A linked development installation is shown as such and is never offered an update.
 
-Runtime also contains **Update launch commands** when a `conncp_<kind>` entry no longer starts the installed runtime (for example after Node moved).
+Runtime also contains **Update launch commands** when a `conn_<kind>` entry no longer starts the installed runtime (for example after Node moved).
 
-The catalog directory is `~/.conncp`, or `$CONNCP_HOME` when set. Runtime installs below that directory:
+The catalog directory is `~/.connmcp`, or `$CONN_MCP_HOME` when set. Runtime installs below that directory:
 
 | Platform | Runtime prefix | Package directory |
 | --- | --- | --- |
-| Windows | `<catalog>/runtime` | `<catalog>/runtime/node_modules/conncp` |
-| macOS / Linux | `<catalog>/runtime` | `<catalog>/runtime/lib/node_modules/conncp` |
+| Windows | `<catalog>/runtime` | `<catalog>/runtime/node_modules/conn-mcp` |
+| macOS / Linux | `<catalog>/runtime` | `<catalog>/runtime/lib/node_modules/conn-mcp` |
 
 Saved MCP entries start Node directly with `lib/db.js`, `lib/ssh.js`, `lib/wsl.js` or `lib/s3.js`. npm installation runs during setup; an AI client's server connection does not keep an npm/npx wrapper running.
 
-After saving changed settings or updating the runtime, setup checks MCP startup using `initialize` and `tools/list`. This check does not execute database, SSH, WSL or S3 tools. Fix any startup failures before reconnecting clients. After a runtime update, the setup menu reopens in the newer runtime's CLI automatically, and later `conncp` runs delegate to it whenever the installed runtime is newer than the launcher. Each running server switches to the new code in its own process once idle (no tool call running, no SSH or WSL session open); the next tool result says so.
+After saving changed settings or updating the runtime, setup checks MCP startup using `initialize` and `tools/list`. This check does not execute database, SSH, WSL or S3 tools. Fix any startup failures before reconnecting clients. After a runtime update, the setup menu reopens in the newer runtime's CLI automatically, and later `conn-mcp` runs delegate to it whenever the installed runtime is newer than the launcher. Each running server switches to the new code in its own process once idle (no tool call running, no SSH or WSL session open); the next tool result says so.
 
 ## How connections appear in AI services
 
-Connections are grouped by kind: each AI service gets one entry per kind. Six database connections appear as one `conncp_db` entry and four SSH hosts as one `conncp_ssh` entry. Each AI client session starts one process per kind. Passwords stay in the conncp catalog; a service entry holds only the command that starts its server.
+Connections are grouped by kind: each AI service gets one entry per kind. Six database connections appear as one `conn_db` entry and four SSH hosts as one `conn_ssh` entry. Each AI client session starts one process per kind. Passwords stay in the conn-mcp catalog; a service entry holds only the command that starts its server.
 
 Each server reads the catalog at startup and again when the file changes, checked before each tool call and every 30 seconds while idle. Added, changed and removed connections apply to open sessions; the next tool result says what changed, and an unchanged connection keeps its open sessions. A first connection of a kind adds a new service entry, which still needs a reconnect. Tools include the saved connection name, such as `pg_main__db_query` or `remote_main__ssh_exec`. Connections open lazily; listing tools does not connect to remote services. Call `db_catalog_status`, `ssh_catalog_status`, `wsl_catalog_status` or `s3_catalog_status` to inspect loaded and skipped connections without printing credentials. If the catalog is missing or invalid, a newly started server exposes its status tool so the problem remains visible.
 
-Connection names use ASCII letters, digits, underscores or hyphens: Database up to 33 characters, SSH/WSL up to 28, and S3 up to 35. The names `conncp_db`, `conncp_ssh`, `conncp_wsl` and `conncp_s3` are reserved.
+Connection names use ASCII letters, digits, underscores or hyphens: Database up to 35 characters, SSH/WSL up to 30, and S3 up to 37. The names `conn_db`, `conn_ssh`, `conn_wsl` and `conn_s3` are reserved.
 
 ## Register, compare and import
 
-**Register** shares the service selection across all kinds. Newly registered services receive saved connections. Unregistering removes only conncp-managed entries from that service and keeps the catalog.
+**Register** shares the service selection across all kinds. Newly registered services receive saved connections. Unregistering removes only conn-mcp-managed entries from that service and keeps the catalog.
 
-**Sync** compares saved settings with client settings and retries unfinished changes. Select an item to see the conncp version beside the current service version, then choose which one to use. Secret values stay hidden in comparisons. Changes made outside setup remain intact until you approve a version.
+**Sync** compares saved settings with client settings and retries unfinished changes. Select an item to see the conn-mcp version beside the current service version, then choose which one to use. Secret values stay hidden in comparisons. Changes made outside setup remain intact until you approve a version.
 
 When Sync shows **Not yet imported**, choose **Import existing connections** on that screen. Review the versions and choose one, or use a new connection name to keep both. A runtime wait is shown separately from a failed write; retained entries identify the services in which they remain.
 
 ## Catalog security and recovery
 
-The shared catalog is `~/.conncp/registry.json`, or `$CONNCP_HOME/registry.json`. It contains complete connection settings, including passwords and secret values **in plaintext**. Grouped AI client entries hold no connection credentials; manual or older entries that have not been imported still hold their own values. The previous revision, `registry.previous.json`, also contains saved credentials. SSH private-key settings store file paths, not the key files themselves.
+The shared catalog is `~/.connmcp/registry.json`, or `$CONN_MCP_HOME/registry.json`. It contains complete connection settings, including passwords and secret values **in plaintext**. Grouped AI client entries hold no connection credentials; manual or older entries that have not been imported still hold their own values. The previous revision, `registry.previous.json`, also contains saved credentials. SSH private-key settings store file paths, not the key files themselves.
 
 On POSIX, new catalog files request mode `0600` and new catalog directories `0700`; existing permissions are not tightened. Windows uses inherited parent-directory ACLs. Check access permissions when choosing a custom location.
 
 **Keep both catalog files private:** do not commit them, share them, copy them to another person or PC, paste their contents into chats/issues/AI conversations, or ask an AI agent to print them. Exclude them from cloud sync and shared backups, or protect those copies. If exposed, change the affected passwords or rotate the affected keys/tokens, then update the saved connections.
 
-SSH local-transfer guards block the standard `.conncp` catalog tree and also protect the two catalog files at a custom `CONNCP_HOME` when available to the process. WSL's Windows-path checks apply through `/mnt/<drive>/`; remote SSH paths and native Linux paths have no catalog-specific block. These guards do not replace filesystem permissions or private storage.
+SSH local-transfer guards block the standard `.connmcp` catalog tree and also protect the two catalog files at a custom `CONN_MCP_HOME` when available to the process. WSL's Windows-path checks apply through `/mnt/<drive>/`; remote SSH paths and native Linux paths have no catalog-specific block. These guards do not replace filesystem permissions or private storage.
 
 Each successful catalog-changing operation atomically keeps one pre-operation revision in **`registry.previous.json`**. Internal bookkeeping and a no-op Sync do not replace that revision. This is one previous revision, not a backup history.
 
@@ -106,17 +106,17 @@ To recover, close setup commands, preserve the current file if needed, then copy
 
 ## Add connections from the command line
 
-`conncp add` saves a new connection without opening the menu, so scripts and AI agents with shell access can register one:
+`conn-mcp add` saves a new connection without opening the menu, so scripts and AI agents with shell access can register one:
 
 ```sh
 # A key file: no secret is involved
-conncp add ssh web_01 --host 203.0.113.10 --user deploy --key ~/.ssh/id_ed25519
+conn-mcp add ssh web_01 --host 203.0.113.10 --user deploy --key ~/.ssh/id_ed25519
 
 # A password: typed at a hidden prompt, or read as one line from stdin
-conncp add db app_ro --host db.example.com --database app --user app_ro --password --readonly
+conn-mcp add db app_ro --host db.example.com --database app --user app_ro --password --readonly
 ```
 
-Run `conncp add <db|ssh|wsl|s3> --help` for each kind's options. The command prints one JSON object and exits `0` only when the connection was saved, applied to every registered service and passed the startup check. A failure after saving reports `"saved": true` with what to do next.
+Run `conn-mcp add <db|ssh|wsl|s3> --help` for each kind's options. The command prints one JSON object and exits `0` only when the connection was saved, applied to every registered service and passed the startup check. A failure after saving reports `"saved": true` with what to do next.
 
 - **Secrets never go on the command line.** `--password` and the other secret options take no value. In a terminal they ask at a hidden prompt; otherwise they read one line per secret from stdin, in the order the options are given. An agent that does not have the password can hand you the same command to run in your own terminal.
 - **New names only.** An existing name is refused, so this command cannot change a saved connection's settings or permissions. Edit and remove connections in the menu.

@@ -137,7 +137,7 @@ export function inspectLocalPath(
         }
     }
 
-    const registryPaths = process.env.CONNCP_HOME ? ["registry.json", "registry.previous.json"].map(file => path.resolve(process.env.CONNCP_HOME!, file)) : [];
+    const registryPaths = process.env.CONN_MCP_HOME ? ["registry.json", "registry.previous.json"].map(file => path.resolve(process.env.CONN_MCP_HOME!, file)) : [];
     for (const protectedPath of [...extraProtectedPaths, ...registryPaths]) {
         if (protectedPath === "") {
             continue;

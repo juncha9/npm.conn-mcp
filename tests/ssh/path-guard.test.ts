@@ -5,9 +5,9 @@ import { inspectRemotePath, inspectLocalPath } from "@ssh/modules/guard";
 
 import { createPolicy } from "./_helpers";
 
-it("protects the shared conncp catalog from file transfers", () => {
+it("protects the shared conn-mcp catalog from file transfers", () => {
     for(const access of ["read", "write"] as const) {
-        expect(inspectLocalPath("/home/user/.conncp/registry.json", access).allowed).toBe(false);
+        expect(inspectLocalPath("/home/user/.connmcp/registry.json", access).allowed).toBe(false);
     }
 });
 

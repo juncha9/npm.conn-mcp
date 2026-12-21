@@ -10,15 +10,15 @@ export interface LaunchCommand { command: string; args: string[] }
 export interface GlobalRuntime extends LaunchCommand { version: string; linked: boolean }
 
 /** One package carries the menu and every kind's server. */
-export const PACKAGE_NAME = "conncp";
+export const PACKAGE_NAME = "conn-mcp";
 const binary = (command: string) => command.replace(/\\/g, "/").split("/").pop()!.toLowerCase();
 const posixPath = (value: string | undefined) => value?.replace(/\\/g, "/") ?? "";
 const isNode = (command: string) => /^(node|nodejs)(\.exe)?$/.test(binary(command));
-const isCurrentScript = (script: string | undefined, kind: McpKind) => posixPath(script).endsWith(`/node_modules/conncp/lib/${kind}.js`);
-const isKindPackageArgument = (argument: string, kind: McpKind) => new RegExp(`^conncp-${kind}(?:@[^\\s]+)?$`).test(argument);
+const isCurrentScript = (script: string | undefined, kind: McpKind) => posixPath(script).endsWith(`/node_modules/conn-mcp/lib/${kind}.js`);
+const isKindPackageArgument = (argument: string, kind: McpKind) => new RegExp(`^conn-mcp-${kind}(?:@[^\\s]+)?$`).test(argument);
 
 export function runtimePrefix(): string {
-    return path.join(process.env.CONNCP_HOME ? path.resolve(process.env.CONNCP_HOME) : path.join(os.homedir(), ".conncp"), "runtime");
+    return path.join(process.env.CONN_MCP_HOME ? path.resolve(process.env.CONN_MCP_HOME) : path.join(os.homedir(), ".connmcp"), "runtime");
 }
 
 export function runtimeRoot(prefix = runtimePrefix(), platform = process.platform): string {
@@ -62,7 +62,7 @@ export function runtimeIsOlder(installed: string, current: string): boolean {
 /** Recognizes saved direct paths even when an installation has since been moved/deleted. */
 export function launchKind(entry: McpServerEntry): McpKind | null {
     for(const kind of KINDS) {
-        if(new RegExp(`^conncp-${kind}(?:\\.cmd|\\.exe)?$`).test(binary(entry.command))
+        if(new RegExp(`^conn-mcp-${kind}(?:\\.cmd|\\.exe)?$`).test(binary(entry.command))
             || entry.args.some((arg) => isKindPackageArgument(arg, kind))) return kind;
         if(isNode(entry.command) && isCurrentScript(entry.args[0], kind)) return kind;
     }
@@ -74,7 +74,7 @@ export function standardLaunch(entry: McpServerEntry, kind: McpKind): boolean {
     if(launchKind(entry) !== kind) return false;
     const command = binary(entry.command);
     if(isNode(entry.command)) return entry.args.length === 1 && isCurrentScript(entry.args[0], kind);
-    if(new RegExp(`^conncp-${kind}(?:\\.cmd|\\.exe)?$`).test(command)) return entry.args.length === 0;
+    if(new RegExp(`^conn-mcp-${kind}(?:\\.cmd|\\.exe)?$`).test(command)) return entry.args.length === 0;
     let args = entry.args;
     if(command === "cmd" || command === "cmd.exe") {
         if(args[0]?.toLowerCase() !== "/c" || !/^npx(?:\.cmd)?$/i.test(args[1] ?? "")) return false;
@@ -108,7 +108,7 @@ export function npmCli(): string {
     throw new Error("npm was not found. Install Node.js with npm, then reopen configuration.");
 }
 
-export const DELEGATED_VERSION_ENV = "CONNCP_DELEGATED_VERSION";
+export const DELEGATED_VERSION_ENV = "CONN_MCP_DELEGATED_VERSION";
 
 function findInstalledEntry(entryFile: string, root?: string): GlobalRuntime | null {
     try {
@@ -162,7 +162,7 @@ async function runNpm(argumentsList: string[], failure: string, retry: string): 
             windowsHide: true, timeout: 180000, maxBuffer: 1024 * 1024, signal: cancellation.signal, cwd: os.homedir(),
         });
     } catch(error) {
-        if(cancellation.signal.aborted) throw new Error("conncp runtime installation cancelled.");
+        if(cancellation.signal.aborted) throw new Error("conn-mcp runtime installation cancelled.");
         const stderr = (error as { stderr?: unknown }).stderr;
         const detail = stripVTControlCharacters(typeof stderr === "string" ? stderr : error instanceof Error ? error.message : "")
             .replace(/[\x00-\x08\x0b-\x1f\x7f]/g, "").trim().split(/\r?\n/).slice(-6).map((line) => line.slice(0, 500)).join("\n");
@@ -176,11 +176,11 @@ async function runNpm(argumentsList: string[], failure: string, retry: string): 
 /** Management-only. No npm process is started by a configured MCP server. */
 export async function installGlobalRuntime(): Promise<void> {
     await runNpm(["install", "--global", "--prefix", runtimePrefix(), "--prefer-online", "--no-fund", "--no-audit", `${PACKAGE_NAME}@latest`],
-        "conncp runtime installation failed.", runtimeInstallCommand());
+        "conn-mcp runtime installation failed.", runtimeInstallCommand());
 }
 
 /** Forms use an installed runtime; the bare command is only a not-yet-installed draft. */
 export function launchCommand(kind: McpKind): LaunchCommand {
     const runtime = findGlobalRuntime(kind);
-    return runtime ? { command: runtime.command, args: [...runtime.args] } : { command: `conncp-${kind}`, args: [] };
+    return runtime ? { command: runtime.command, args: [...runtime.args] } : { command: `conn-mcp-${kind}`, args: [] };
 }

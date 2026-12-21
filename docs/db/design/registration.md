@@ -1,11 +1,11 @@
 # Shared registration
 
-The single `conncp` package owns the setup menu and shared registration code. `conncp register` and `conncp sync` manage all kinds; each `lib/<kind>.js config` screen manages that kind's connections. The same package provides the independent server entry files used by AI clients.
+The single `conn-mcp` package owns the setup menu and shared registration code. `conn-mcp register` and `conn-mcp sync` manage all kinds; each `lib/<kind>.js config` screen manages that kind's connections. The same package provides the independent server entry files used by AI clients.
 
 ## Ownership and flow
 
 - `register` selects user-wide AI services. Selection applies across MCP kinds.
-  Discovery lists existing conncp entries before registration. Apply previews and
+  Discovery lists existing conn-mcp entries before registration. Apply previews and
   imports unambiguous names in one batch, merging identical old sync copies;
   differing versions stay intact until explicitly reviewed. Import rechecks the
   reviewed source values before any writes. Pending deletions are not reimported.
@@ -15,7 +15,7 @@ The single `conncp` package owns the setup menu and shared registration code. `c
   catalog lock, so unregistering during an open form cannot create local-only entries.
 - Results summarize successes and group unresolved items by connection.
   Comparisons show differing fields only, with description-only changes called
-  out and secret values hidden. Numbered versions identify conncp as the shared
+  out and secret values hidden. Numbered versions identify conn-mcp as the shared
   saved source and each service as a current source. Choices and confirmation
   identify destinations. Values wrap using terminal column widths, with changed
   non-secret text highlighted; removal/restoration uses separate labels.
@@ -30,12 +30,12 @@ The single `conncp` package owns the setup menu and shared registration code. `c
   `ConfigTarget` adapts the existing forms to the shared catalog.
 - Saving or removing a connection reconciles it with every registered service.
   Adding a service backfills existing entries; removing one removes only entries
-  previously managed by conncp on that service. The shared catalog is retained.
+  previously managed by conn-mcp on that service. The shared catalog is retained.
 - Managed client entries use `--catalog` to read a startup snapshot without locks or writes. Setup groups each kind's connections into one process per AI client session, with connection-prefixed tools and lazy remote connections. Manual environment-based startup still serves one connection. Neither invocation runs registration or requires a management process to stay open.
 
 ## Adding without the menu
 
-`conncp add <kind> <name>` saves one new connection for scripts and AI agents. The shared flow is `src/modules/registration/add-command.ts`; each kind supplies its option list (`modules/manage/add-fields.ts`) and its server's parser.
+`conn-mcp add <kind> <name>` saves one new connection for scripts and AI agents. The shared flow is `src/modules/registration/add-command.ts`; each kind supplies its option list (`modules/manage/add-fields.ts`) and its server's parser.
 
 - Options are an allow-list. Settings that run local commands (`SSH_PROXY_COMMAND`), settings that would put a password on the command line (`DB_URL`) and custom launch commands have no option, and stay in the setup menu.
 - Secret options take no value. They read a hidden prompt on a terminal, otherwise one stdin line each in option order. Errors repeat only options from the list and never what was typed, because a mistyped command can hold a password, even one starting with `--`.
@@ -49,10 +49,10 @@ This is a command rather than an MCP tool on purpose. Servers stay startup-snaps
 
 New managed connections use the Node executable and the runtime package's
 `lib/<kind>.js` path, never an npm/npx wrapper. The dedicated installation prefix is
-`<CONNCP_HOME or ~/.conncp>/runtime`, independent of the active Node version.
+`<CONN_MCP_HOME or ~/.connmcp>/runtime`, independent of the active Node version.
 Discovery computes `<prefix>/node_modules` on Windows and `<prefix>/lib/node_modules`
 elsewhere without running npm. Installation passes `--global --prefix <prefix>`.
-The shared setup installs `conncp@latest` when a managed runtime is required and missing. Imported custom commands can remain in catalog metadata; the grouped server uses their environment values rather than executing those commands. An update failure reports its
+The shared setup installs `conn-mcp@latest` when a managed runtime is required and missing. Imported custom commands can remain in catalog metadata; the grouped server uses their environment values rather than executing those commands. An update failure reports its
 cause and continues only if an installed runtime remains discoverable.
 Installation is a setup operation; MCP stdio startup never invokes npm.
 ManagedSession receives the setup package version as an option.
@@ -70,7 +70,7 @@ Runtime discovery validates the package name and the kind's `lib/<kind>.js` file
 It preserves the Node alias and the package link path; nvm-windows can change
 Node versions without losing the package installation. Update actions are not offered for linked development installations. Build a checkout and link it using
 `npm install -g --prefix <runtime> <checkout>`. Moving the Node command path or
-CONNCP_HOME requires reapplying current paths from Runtime.
+CONN_MCP_HOME requires reapplying current paths from Runtime.
 The installer invokes npm's JavaScript CLI directly without a shell; discovery
 includes Unix prefix layouts and rejects non-JavaScript version-manager shims.
 It runs outside registry locks, has a deadline, and reports installation failure
@@ -79,7 +79,7 @@ or falling back to npx.
 
 ## Grouped servers and migration
 
-Setup always groups connections into one `conncp_<kind>` entry per registered AI service. The grouped server reads a catalog snapshot and exposes connection-prefixed tools; each connection keeps its own credentials and policy. Direct environment-based server startup remains available for manual connections, whose settings setup can import into the grouped catalog.
+Setup always groups connections into one `conn_<kind>` entry per registered AI service. The grouped server reads a catalog snapshot and exposes connection-prefixed tools; each connection keeps its own credentials and policy. Direct environment-based server startup remains available for manual connections, whose settings setup can import into the grouped catalog.
 
 Runtime shows **Migrate registry** only when changes can apply, and reports missing or blocked prerequisites otherwise. Migration previews the affected kinds and services, old/new package versions, additions, retained external edits and removals after replacement verification. Apply confirmation defaults to No.
 
@@ -88,19 +88,19 @@ Only needed steps are included, in this order:
 1. `v1_to_v2` upgrades a version 1 catalog and prepares grouped entries.
 2. `catalog_default` records the grouped default for older version 2 catalogs without a marker.
 3. `group_all` converts older version 2 catalogs with `defaultMode: "individual"` or a kind saved as `mode: "individual"`. Those markers are legacy input to migration, including kinds previously changed back to separate entries. The resulting catalog groups every kind and uses `defaultMode: "catalog"`.
-4. `single_package` repoints recognized old per-kind direct paths and npx launches to `conncp/lib/<kind>.js`.
+4. `single_package` repoints recognized old per-kind direct paths and npx launches to `conn-mcp/lib/<kind>.js`.
 
 `Registry.needsMigration()`, `planMigration()` and `applyMigration(plan)` expose this workflow. Planning performs no writes. Apply rechecks the reviewed catalog and runtime, saves desired changes under the catalog lock, and then reconciles clients. One previous-revision copy retains the complete pre-operation state. An already grouped catalog with current unified paths may need only its missing marker, with zero client writes. A plan with no remaining steps does not save, reconcile or rotate the backup.
 
 Missing runtime installations preserve existing client entries. Install from Runtime, reopen Migrate registry when offered, and use Sync to finish retained differences or failed writes. The grouped entry is installed and verified before managed separate entries are removed from each service. Startup checks verify a tool-name prefix for every saved connection.
 
-New catalogs start at version 2 with `defaultMode: "catalog"`, empty connections and empty sessions. Register can save service selection before runtime installation; adding or importing a connection prepares its kind's grouped launch when the runtime is ready. Each launch is `node <package>/lib/<kind>.js --catalog`, with no connection credentials in the client entry. Its environment is empty at the default catalog location, or contains `CONNCP_HOME` for an explicit location.
+New catalogs start at version 2 with `defaultMode: "catalog"`, empty connections and empty sessions. Register can save service selection before runtime installation; adding or importing a connection prepares its kind's grouped launch when the runtime is ready. Each launch is `node <package>/lib/<kind>.js --catalog`, with no connection credentials in the client entry. Its environment is empty at the default catalog location, or contains `CONN_MCP_HOME` for an explicit location.
 
 A grouped server uses each saved environment to construct a separate lazy connection. Custom imported commands can remain as metadata but are not executed by the grouped server. Add/Edit/Remove updates the catalog without rewriting an unchanged grouped launch. Removing the last active connection removes that service entry; adding one back recreates it. A running server re-reads the catalog when it changes and applies added, changed and removed connections without a reconnect ([live update](live-update.md)); a newly created service entry still needs one.
 
-Each AI client session owns its stdio process. Connections of the same kind share that process and expose `<connection>__<tool>` names without changing tool arguments. Names use ASCII letters, digits, underscores or hyphens and fit the complete 64-character client-prefixed tool name: DB 33 characters, SSH/WSL 28, S3 35. `conncp_db`, `conncp_ssh`, `conncp_wsl` and `conncp_s3` are reserved. The read-only v1/v2 `catalog.ts` reader returns generic problems without environment values and excludes invalid connections independently.
+Each AI client session owns its stdio process. Connections of the same kind share that process and expose `<connection>__<tool>` names without changing tool arguments. Names use ASCII letters, digits, underscores or hyphens and fit the complete 64-character client-prefixed tool name: DB 35 characters, SSH/WSL 30, S3 37. `conn_db`, `conn_ssh`, `conn_wsl` and `conn_s3` are reserved. The read-only v1/v2 `catalog.ts` reader returns generic problems without environment values and excludes invalid connections independently.
 
-`~/.conncp/registry.json`, or `$CONNCP_HOME/registry.json`, contains:
+`~/.connmcp/registry.json`, or `$CONN_MCP_HOME/registry.json`, contains:
 
 - `version`: the schema version. Unknown versions fail closed without rewriting.
 - `clients`: registered IDs (`claude-code`, `codex`, `claude-desktop`, `cursor`, `antigravity`).
@@ -130,9 +130,9 @@ affected passwords or rotate keys/tokens at the provider, then update `config`.
 These are operational recommendations because the file is a plaintext credential
 copy, not protection implemented by the catalog format.
 
-The SSH local file-tool guard blocks the `.conncp` tree for upload sources and
-download destinations. If CONNCP_HOME is available in the server environment,
-its exact registry.json and registry.previous.json are also blocked; a custom directory outside `.conncp`
+The SSH local file-tool guard blocks the `.connmcp` tree for upload sources and
+download destinations. If CONN_MCP_HOME is available in the server environment,
+its exact registry.json and registry.previous.json are also blocked; a custom directory outside `.connmcp`
 is not protected as a whole. SSH remote paths are limited by allowedPaths and
 readonly, without a catalog-specific exclusion. WSL's `/mnt/<drive>/` guard
 blocks the default tree and the configured custom registry, but native Linux
@@ -171,7 +171,7 @@ Evidence for the README and CLI statements:
 
 After a changed save or runtime update, setup starts each distinct saved command once and sends MCP `initialize` and `tools/list`, never `tools/call`. It verifies every saved connection's tool prefix in session mode, closes stdin and waits for exit with bounded process cleanup. Failures keep the saved state and report masked diagnostics.
 
-Runtime owns installation and updates of the single `conncp` package. Its main-menu notice compares installed and setup versions locally. `Check for updates` queries npm on demand, then offers `Update to <version>`. Linked development installations have no update action. Runtime offers **Update launch commands** only when a saved grouped launch differs from the installed runtime; the review updates those commands.
+Runtime owns installation and updates of the single `conn-mcp` package. Its main-menu notice compares installed and setup versions locally. `Check for updates` queries npm on demand, then offers `Update to <version>`. Linked development installations have no update action. Runtime offers **Update launch commands** only when a saved grouped launch differs from the installed runtime; the review updates those commands.
 
 ## Reconciliation and concurrent editing
 
@@ -182,7 +182,7 @@ after each verified write. Success on one service remains valid when another
 fails. This is a resumable operation, not an atomic transaction across clients.
 Session migration installs and verifies the bundle before removing managed
 separate legacy entries on each service. External edits block their own replacement/removal
-and stay visible in Sync. Sync can restore the conncp session launch; it cannot
+and stay visible in Sync. Sync can restore the conn-mcp session launch; it cannot
 import an arbitrary external session launch as a connection. Retained external single-connection settings can be imported into the grouped catalog before removing that entry.
 
 For each owned entry, compare the current destination fields against the last

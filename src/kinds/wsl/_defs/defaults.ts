@@ -37,9 +37,9 @@ export const WSL_EXECUTABLE = "wsl.exe";
  */
 export const WSL_FAILURE_EXIT_CODES = [4294967295, -1];
 
-export const SERVER_NAME = "conncp-wsl";
+export const SERVER_NAME = "conn-mcp-wsl";
 
 /** Package identity used to recognize existing MCP entries. */
-export const PACKAGE_NAME = "conncp-wsl";
+export const PACKAGE_NAME = "conn-mcp-wsl";
 
 export { PACKAGE_VERSION as SERVER_VERSION } from "@/_defs";

@@ -25,7 +25,7 @@ function preview(prompter: RegistrationPrompter, entry: McpServerEntry | null): 
     for(const [key, value] of Object.entries(entry.env)) writeField(prompter, key, visibleField.test(key) ? value : "(hidden)", "", visibleField.test(key) ? "accent" : "dim");
 }
 
-/** Status lines and the Add guard of each kind's config screen; shared settings live in the conncp menu. */
+/** Status lines and the Add guard of each kind's config screen; shared settings live in the conn-mcp menu. */
 export class ManagedSession {
     readonly registry: Registry;
     readonly target: ConfigTarget;
@@ -52,20 +52,20 @@ export class ManagedSession {
 
     /**
      * A kind's screen lists only its connections; Register, Sync and Runtime live in the
-     * conncp menu, so each status line names that menu.
+     * conn-mcp menu, so each status line names that menu.
      */
     writeStatus(prompter: RegistrationPrompter): void {
         const state = this.registry.read();
         const warnings: string[] = [];
-        if(!process.env.CONNCP_MENU) writeField(prompter, "Setup", "npx -y conncp@latest", "Register · Sync · Runtime");
+        if(!process.env.CONN_MCP_MENU) writeField(prompter, "Setup", "npx -y conn-mcp@latest", "Register · Sync · Runtime");
         writeField(prompter, "Services", state.clients.map((id) => CLIENT_LABELS[id]).join(" · ") || "none", "", state.clients.length ? "accent" : "warning");
-        if(!state.clients.length) warnings.push("No AI services registered. Choose Register in the conncp menu before adding a connection.");
+        if(!state.clients.length) warnings.push("No AI services registered. Choose Register in the conn-mcp menu before adding a connection.");
         if(this.registry.isSessionMode(this.options.kind, state)) writeField(prompter, "Server", sessionName(this.options.kind), "open sessions pick up connection changes");
         const attention = new Set(this.registry.inspect().filter((item) => this.registry.kindForName(item.name, state) === this.options.kind
             && !["synced", "removed"].includes(item.status)).flatMap(item => item.connections ?? [item.name])).size;
-        if(attention) warnings.push(`Needs attention: ${countLabel(attention, "connection")}. Open Sync in the conncp menu.`);
+        if(attention) warnings.push(`Needs attention: ${countLabel(attention, "connection")}. Open Sync in the conn-mcp menu.`);
         const pending = pendingImports(this.registry, this.options.kind).names.length;
-        if(pending) warnings.push(`Import available: ${countLabel(pending, "connection")}. Open Sync in the conncp menu.`);
+        if(pending) warnings.push(`Import available: ${countLabel(pending, "connection")}. Open Sync in the conn-mcp menu.`);
         if(warnings.length) writeWarning(prompter, warnings.join(" "));
     }
 
@@ -97,7 +97,7 @@ export class ManagedSession {
     async handle(action: string, prompter: RegistrationPrompter): Promise<boolean> {
         if(action !== "add") return false;
         if(!this.registry.read().clients.length) {
-            writeWarning(prompter, "Register an AI service first: choose Register in the conncp menu, select at least one service, then Apply registration.");
+            writeWarning(prompter, "Register an AI service first: choose Register in the conn-mcp menu, select at least one service, then Apply registration.");
             await prompter.acknowledge();
             return true;
         }
@@ -121,7 +121,7 @@ export async function registrationMenu(prompter: RegistrationPrompter, registry:
             const picked = await prompter.select<string>("Register", [
                 ...registry.targets.filter((target) => target.id !== "registered").map((target) => ({
                     value: target.id, label: `[${selected.has(target.id as ClientId) ? "x" : " "}] ${target.label}`,
-                    hint: `${initial.clients.includes(target.id as ClientId) ? "Registered" : "Not registered"} · ${discovered.entries.filter((entry) => entry.client === target.id).length} existing conncp · ${target.detected ? "Found" : "Not detected"} · ${target.location}`,
+                    hint: `${initial.clients.includes(target.id as ClientId) ? "Registered" : "Not registered"} · ${discovered.entries.filter((entry) => entry.client === target.id).length} existing conn-mcp · ${target.detected ? "Found" : "Not detected"} · ${target.location}`,
                 })),
                 { separator: true }, { value: "apply", key: "a", label: "Apply registration" },
                 { value: "back", key: "q", label: "Back" },
@@ -309,9 +309,9 @@ export async function syncMenu(prompter: RegistrationPrompter, registry: Registr
                 writeHeading(prompter, "Review session launch");
                 writeField(prompter, "Server", conflict.name);
                 writeField(prompter, "Service", CLIENT_LABELS[conflict.client]);
-                compareEntries(prompter, [{ label: "conncp session launch", entry: session.entry }, { label: "External settings", entry: actual }]);
+                compareEntries(prompter, [{ label: "conn-mcp session launch", entry: session.entry }, { label: "External settings", entry: actual }]);
                 const choice = await prompter.select("Resolve session launch", [
-                    { value: "apply", label: removing ? "Remove the old session entry" : "Restore the conncp session launch" },
+                    { value: "apply", label: removing ? "Remove the old session entry" : "Restore the conn-mcp session launch" },
                     { value: "back", key: "b", label: "Keep external settings for now" },
                 ], { cancelValue: "back" });
                 if(choice === "apply" && await prompter.askYesNo(removing ? "Remove this session entry?" : "Replace these external launch settings?", false)) pendingResults = registry.resolve(conflict.client, conflict.name, actual, false);
@@ -339,7 +339,7 @@ export async function syncMenu(prompter: RegistrationPrompter, registry: Registr
                     writeField(prompter, "Server", sessionName(connection.kind));
                     writeField(prompter, "Kept in", client, "old entry stays until this server is ready", "warning");
                 }
-                compareEntries(prompter, [{ label: "Saved in conncp", entry: connection.entry }, { label: `Currently in ${client}`, entry: actual }]);
+                compareEntries(prompter, [{ label: "Saved in conn-mcp", entry: connection.entry }, { label: `Currently in ${client}`, entry: actual }]);
             } else {
                 writeField(prompter, "Action", !registered ? `${client} unregistered` : "Remove connection", "", "warning");
                 writeHint(prompter, `Settings changed in ${client}; choose what to keep.`);
@@ -347,19 +347,19 @@ export async function syncMenu(prompter: RegistrationPrompter, registry: Registr
                 prompter.write("\n");
             }
             const choices: SelectItem<string>[] = [
-                { value: "shared", label: removing ? `Remove from ${client}` : retiring ? "Use 1: keep conncp settings" : `Use 1: conncp -> ${client}`, hint: removing ? "finish the pending removal" : retiring ? `use version 1 in ${sessionName(connection.kind)}` : `replace its ${subject} with version 1` },
-                ...(registered ? [{ value: "client", label: removing ? `Restore from ${client}` : `Use 2: ${client} -> all ${state.clients.length} services`, hint: retiring ? `save version 2 in conncp for ${sessionName(connection.kind)}` : "save in conncp and sync registered services" }] : []),
+                { value: "shared", label: removing ? `Remove from ${client}` : retiring ? "Use 1: keep conn-mcp settings" : `Use 1: conn-mcp -> ${client}`, hint: removing ? "finish the pending removal" : retiring ? `use version 1 in ${sessionName(connection.kind)}` : `replace its ${subject} with version 1` },
+                ...(registered ? [{ value: "client", label: removing ? `Restore from ${client}` : `Use 2: ${client} -> all ${state.clients.length} services`, hint: retiring ? `save version 2 in conn-mcp for ${sessionName(connection.kind)}` : "save in conn-mcp and sync registered services" }] : []),
                 { value: "back", key: "b", label: "Back without changes" },
             ];
             const choice = await prompter.select(removing ? (registered ? "Remove or restore this connection?" : `Remove this connection from ${client}?`) : `Which ${subject} should be used?`, choices, { cancelValue: "back" });
             if(choice === "back") continue;
             prompter.write("\n");
             if(choice === "client") {
-                writeField(prompter, "Save version", client, "in conncp");
+                writeField(prompter, "Save version", client, "in conn-mcp");
                 writeField(prompter, "Apply to", state.clients.map((id) => CLIENT_LABELS[id]).join(" · "));
-            } else writeField(prompter, removing ? "Remove" : "Keep version", removing ? `${conflict.name} in ${client}` : "conncp", removing ? "" : retiring ? `for ${sessionName(connection.kind)}` : `apply ${subject} to ${client}`);
+            } else writeField(prompter, removing ? "Remove" : "Keep version", removing ? `${conflict.name} in ${client}` : "conn-mcp", removing ? "" : retiring ? `for ${sessionName(connection.kind)}` : `apply ${subject} to ${client}`);
             if(retiring) writeHint(prompter, `The old ${client} entry stays until ${sessionName(connection.kind)} is ready.`);
-            const confirmation = choice === "client" ? `Save in conncp and sync ${state.clients.length} services?`
+            const confirmation = choice === "client" ? `Save in conn-mcp and sync ${state.clients.length} services?`
                 : removing ? `Remove from ${client}?` : retiring ? "Keep version 1 and finish Sync?" : `Update ${client} with version 1?`;
             if(await prompter.askYesNo(confirmation, false)) {
                 pendingResults = registry.resolve(conflict.client, conflict.name, actual, choice === "client");

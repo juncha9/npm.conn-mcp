@@ -1,7 +1,7 @@
 /**
  * Environment variables that define the distro, one MCP server entry per distro + user.
  *
- * The `SSH_*` surface of `conncp-ssh` with the connection and authentication
+ * The `SSH_*` surface of `conn-mcp-ssh` with the connection and authentication
  * variables removed — there is no connection, `wsl.exe` is the transport.
  */
 export const SINGLE_HOST_ENV = {

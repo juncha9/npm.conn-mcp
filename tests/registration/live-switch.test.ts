@@ -50,7 +50,7 @@ describe("version switch", () => {
     const cleanups: Array<() => void> = [];
     beforeEach(() => {
         // Under node_modules, as an installed package is; a linked checkout never switches.
-        root = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "conncp-live-")), "node_modules", "pkg");
+        root = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "conn-mcp-live-")), "node_modules", "pkg");
         fs.mkdirSync(path.join(root, "lib"), { recursive: true });
         fs.writeFileSync(path.join(root, "package.json"), JSON.stringify({ version: "1.0.0" }));
     });
@@ -85,7 +85,7 @@ describe("version switch", () => {
     it("waits while busy and switches once idle", async () => {
         let busy = true;
         const { input, logs } = await start(() => busy);
-        install("2.0.0", `export async function takeover(input) { globalThis.__conncpHandoff = input.release(); }`);
+        install("2.0.0", `export async function takeover(input) { globalThis.__connMcpHandoff = input.release(); }`);
         input.write(request(1));
         await vi.waitFor(() => expect(logs).toContain("mcp server ready on stdio"));
         await new Promise(resolve => setTimeout(resolve, 50));
@@ -93,7 +93,7 @@ describe("version switch", () => {
         busy = false;
         input.write(request(2));
         await vi.waitFor(() => expect(logs).toContain("switched to the installed version"));
-        expect((globalThis as { __conncpHandoff?: { held: string[] } }).__conncpHandoff?.held).toEqual([request(2).trim()]);
+        expect((globalThis as { __connMcpHandoff?: { held: string[] } }).__connMcpHandoff?.held).toEqual([request(2).trim()]);
     });
 
     it("keeps serving and skips a version whose takeover fails before release", async () => {

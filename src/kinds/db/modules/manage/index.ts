@@ -297,7 +297,7 @@ async function manageDatabase(
 }
 
 /**
- * `npx -y conncp@latest db` — an interactive manager for the databases registered in an MCP
+ * `npx -y conn-mcp@latest db` — an interactive manager for the databases registered in an MCP
  * client's config. The databases themselves are the menu: pick one to edit, check, copy, print or
  * remove it, or pick an action below them. The `DB_*` names never have to be typed.
  *
@@ -453,7 +453,7 @@ export async function runTargetConfigCommand(options: ConfigCommandOptions): Pro
     }
 }
 
-/** Kind-specific configuration over the shared conncp catalog. */
+/** Kind-specific configuration over the shared conn-mcp catalog. */
 export async function runConfigCommand(options: ConfigCommandOptions): Promise<number> {
     const management = new ManagedSession({ kind: "db", version: SERVER_VERSION, targets: options.targets ?? listConfigTargets(), registryPath: options.registryPath, mode: options.mode, targetId: options.targetId, runtimeOptions: options.runtimeOptions });
     return runTargetConfigCommand({ ...options, targets: [management.target], targetId: undefined, management });

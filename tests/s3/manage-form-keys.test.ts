@@ -10,7 +10,7 @@ afterEach(() => { vi.unstubAllEnvs(); });
 function openForm() {
     const terminal = formTerminal(110);
     const prompter = new Prompter(terminal.input, terminal.output);
-    const result = runS3Form(prompter, terminal.output, { title: "New S3 connection", destination: "the conncp catalog" });
+    const result = runS3Form(prompter, terminal.output, { title: "New S3 connection", destination: "the conn-mcp catalog" });
     return { ...terminal, result };
 }
 

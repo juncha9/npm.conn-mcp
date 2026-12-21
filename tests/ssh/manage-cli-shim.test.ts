@@ -48,7 +48,7 @@ describe.runIf(process.platform === "win32")("runCliCommand through an npm .cmd 
     it("delivers a JSON payload full of shell metacharacters byte for byte", () => {
         const payload = toClaudeAddJsonPayload({
             command: "cmd",
-            args: ["/c", "npx", "-y", "conncp-ssh"],
+            args: ["/c", "npx", "-y", "conn-mcp-ssh"],
             env: {
                 SSH_KEY: "C:\\Users\\me\\.ssh\\id_ed25519",
                 SSH_PROXY_COMMAND: "ssh -W %h:%p bastion & echo pwned | more",

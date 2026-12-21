@@ -15,7 +15,7 @@ vi.mock("@ssh/_libs", async (importOriginal) => ({
     findExecutable: vi.fn(() => "test-claude.exe"),
 }));
 
-const ENTRY: McpServerEntry = { command: "npx", args: ["-y", "conncp-ssh"], env: { SSH_HOST: "saved-value", SECRET: "sensitive-value" } };
+const ENTRY: McpServerEntry = { command: "npx", args: ["-y", "conn-mcp-ssh"], env: { SSH_HOST: "saved-value", SECRET: "sensitive-value" } };
 const OLD_HTTP = { type: "http", url: "https://example.invalid/mcp", headers: { Authorization: "Bearer old-value" } };
 let directory: string;
 let configPath: string;

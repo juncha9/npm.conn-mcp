@@ -23,7 +23,7 @@ async function main() {
     if(args.length === 1 && ["--help", "-h"].includes(args[0])) {
         process.stderr.write("Catalog mode: node s3.js --catalog loads bucket connections from the shared registry.\n\n");
         process.stderr.write("Add without the menu: node s3.js add <name> [opts]; add --help lists the options.\n\n");
-        process.stderr.write("conncp S3 - one bucket per connection\n\nUsage:\n  node s3.js                          MCP stdio server\n  node s3.js config [--target ID]      Configure a connection (or npx -y conncp@latest s3)\n  node s3.js register                Register AI services\n  node s3.js sync                    Retry and review shared settings\n  node s3.js --check                  Read-only connection check\n  node s3.js --version\n\nTargets: claude-code, codex, claude-desktop, cursor, antigravity\nConfiguration: S3_BUCKET, S3_BACKEND, S3_REGION, S3_AUTH.\nCompatible storage also requires S3_ENDPOINT and explicit S3_AUTH.\nRun config or see README for credentials, scope and transfer limits.\nCatalog: ~/.conncp/registry.json (or $CONNCP_HOME/registry.json) stores settings and passwords in plaintext.\n");
+        process.stderr.write("conn-mcp S3 - one bucket per connection\n\nUsage:\n  node s3.js                          MCP stdio server\n  node s3.js config [--target ID]      Configure a connection (or npx -y conn-mcp@latest s3)\n  node s3.js register                Register AI services\n  node s3.js sync                    Retry and review shared settings\n  node s3.js --check                  Read-only connection check\n  node s3.js --version\n\nTargets: claude-code, codex, claude-desktop, cursor, antigravity\nConfiguration: S3_BUCKET, S3_BACKEND, S3_REGION, S3_AUTH.\nCompatible storage also requires S3_ENDPOINT and explicit S3_AUTH.\nRun config or see README for credentials, scope and transfer limits.\nCatalog: ~/.connmcp/registry.json (or $CONN_MCP_HOME/registry.json) stores settings and passwords in plaintext.\n");
         return;
     }
     if(["config", "register", "sync"].includes(args[0]) && (args.length === 1 || (args.length === 3 && args[1] === "--target"))) { await runConfigCommand({ input: process.stdin, output: process.stdout, targetId: args[2], mode: args[0] as "config" | "register" | "sync" }); return; }
@@ -50,6 +50,6 @@ async function main() {
 }
 
 main().catch((error: unknown) => {
-    process.stderr.write(`conncp-s3: ${(error instanceof ConfigError || error instanceof RegistryError) ? error.message : "Unable to start. Check configuration and local file permissions."}\n`);
+    process.stderr.write(`conn-mcp-s3: ${(error instanceof ConfigError || error instanceof RegistryError) ? error.message : "Unable to start. Check configuration and local file permissions."}\n`);
     process.exitCode = 1;
 });

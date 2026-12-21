@@ -20,7 +20,7 @@ const SEED_DOCUMENT = {
     theme: "dark",
     mcpServers: {
         postgres: { command: "postgres-mcp", args: ["--access-mode=restricted"], env: { DATABASE_URI: "postgres://x" } },
-        "ssh-prod": { command: "cmd", args: ["/c", "npx", "-y", "conncp-ssh"], env: { SSH_HOST: "10.0.0.5", SSH_USER: "deploy" } },
+        "ssh-prod": { command: "cmd", args: ["/c", "npx", "-y", "conn-mcp-ssh"], env: { SSH_HOST: "10.0.0.5", SSH_USER: "deploy" } },
     },
 };
 
@@ -31,7 +31,7 @@ const DISTROS: WslDistroListing[] = [
 ];
 
 /** Not installed anywhere — `wsl -l -v` (the real one) reports it missing. */
-const MISSING_DISTRO = "conncp-no-such-distro";
+const MISSING_DISTRO = "conn-mcp-no-such-distro";
 
 /** Off a TTY, a line of just this stands for the Esc key. */
 const ESC = "\u001b";
@@ -79,7 +79,7 @@ function readDocument(): { theme: string; mcpServers: Record<string, McpServerEn
 
 function seedHost(name: string, env: Record<string, string>): void {
     const document = readDocument();
-    document.mcpServers[name] = { command: "cmd", args: ["/c", "npx", "-y", "conncp-wsl"], env: env };
+    document.mcpServers[name] = { command: "cmd", args: ["/c", "npx", "-y", "conn-mcp-wsl"], env: env };
     fs.writeFileSync(configPath, JSON.stringify(document, null, 2));
 }
 

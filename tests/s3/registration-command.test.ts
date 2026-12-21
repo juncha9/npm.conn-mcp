@@ -10,7 +10,7 @@ import { Registry } from "@/modules/registration/registry";
 import { createJsonFileTarget } from "@s3/modules/manage/targets/json-file";
 
 let directory: string;
-beforeEach(() => { directory = fs.mkdtempSync(path.join(os.tmpdir(), "conn-s3-standalone-")); vi.stubEnv("CONNCP_HOME", directory); });
+beforeEach(() => { directory = fs.mkdtempSync(path.join(os.tmpdir(), "conn-s3-standalone-")); vi.stubEnv("CONN_MCP_HOME", directory); });
 afterEach(async () => {
     vi.unstubAllEnvs();
     await removeTempDirectory(directory, "conn-s3-standalone-");
@@ -22,7 +22,7 @@ function fixture({ legacy = true } = {}) {
     const runtimeOptions: Registry["runtimeOptions"] = {
         latest: vi.fn(async () => { throw new Error("Main menu must not query npm."); }),
         check: vi.fn(async () => ({ ok: true, server: "fixture", version: "1.0.0", tools: 1, exitCode: 0, stderr: [] })),
-        find: () => ({ command: process.execPath, args: [path.join(directory, "node_modules", "conncp", "lib", "s3.js")], version: "1.0.0", linked: false }),
+        find: () => ({ command: process.execPath, args: [path.join(directory, "node_modules", "conn-mcp", "lib", "s3.js")], version: "1.0.0", linked: false }),
         install: async () => { throw new Error("Tests must not install global packages."); },
     };
     return { targets, registryPath, runtimeOptions, registry: new Registry(targets, registryPath, runtimeOptions) };
@@ -83,10 +83,10 @@ describe("standalone s3 registration", () => {
     });
     it("shows legacy synced connections after the first registration without duplicate entries", async () => {
         const values = fixture();
-        const existing = { command: "npx", args: ["-y", "conncp-s3"], env: {} };
+        const existing = { command: "npx", args: ["-y", "conn-mcp-s3"], env: {} };
         for(const target of values.targets) target.writeEntry("legacy-connection", existing);
         const originals = values.targets.map((target) => fs.readFileSync(target.location, "utf8"));
-        // Register lives in the conncp menu; `npx -y conncp@latest s3 register` opens the same screen.
+        // Register lives in the conn-mcp menu; `npx -y conn-mcp@latest s3 register` opens the same screen.
         const registered = await run(values, ["cursor", "claude-desktop", "a", "y"], "register");
         const text = registered + await run(values, ["q"]);
         expect(Object.keys(values.registry.target("s3").readEntries())).toEqual(["legacy-connection"]);
@@ -95,14 +95,14 @@ describe("standalone s3 registration", () => {
         expect(text).not.toContain("Switch client");
         values.targets.forEach((target, index) => expect(fs.readFileSync(target.location, "utf8")).toBe(originals[index]));
     });
-    it("points to the conncp menu for shared settings and blocks Add until a service is registered", async () => {
+    it("points to the conn-mcp menu for shared settings and blocks Add until a service is registered", async () => {
         const values = fixture({ legacy: false });
-        const existing = { command: "npx", args: ["-y", "conncp-s3"], env: {} };
+        const existing = { command: "npx", args: ["-y", "conn-mcp-s3"], env: {} };
         values.targets[0].writeEntry("legacy-connection", existing);
         const before = fs.readFileSync(values.targets[0].location, "utf8");
         const text = await run(values, ["a", "q"]);
-        expect(text).toMatch(/Setup\s+npx -y conncp@latest\s+Register · Sync · Runtime/);
-        expect(text).toContain("Choose Register in the conncp menu");
+        expect(text).toMatch(/Setup\s+npx -y conn-mcp@latest\s+Register · Sync · Runtime/);
+        expect(text).toContain("Choose Register in the conn-mcp menu");
         expect(text).not.toContain("Import existing connections");
         expect(text).toContain("Register an AI service first");
         expect(text).not.toContain("Apply this registration?");
@@ -112,7 +112,7 @@ describe("standalone s3 registration", () => {
         expect(fs.existsSync(values.registryPath)).toBe(false);
     });
     it("exposes register from its own CLI and exits cleanly on closed input", () => {
-        const env = { ...process.env, CONNCP_HOME: directory, HOME: directory, USERPROFILE: directory, CODEX_HOME: path.join(directory, ".codex"), APPDATA: path.join(directory, "AppData") };
+        const env = { ...process.env, CONN_MCP_HOME: directory, HOME: directory, USERPROFILE: directory, CODEX_HOME: path.join(directory, ".codex"), APPDATA: path.join(directory, "AppData") };
         const result = spawnSync(process.execPath, ["--import", "tsx", "src/kinds/s3/cli.ts", "register"], { env, input: "q\n", encoding: "utf8", timeout: 15000, windowsHide: true });
         expect(result.status, result.stderr).toBe(0);
         expect(result.stdout).toContain("Register");
@@ -125,7 +125,7 @@ describe("runtime preparation before editing", () => {
     it("stops before opening a legacy entry form when installation fails", async () => {
         const values = fixture();
         values.registry.register(["cursor"]);
-        const entry = { command: "npx", args: ["-y", "conncp-s3"], env: {"S3_BUCKET":"test-bucket","S3_REGION":"us-east-1"} };
+        const entry = { command: "npx", args: ["-y", "conn-mcp-s3"], env: {"S3_BUCKET":"test-bucket","S3_REGION":"us-east-1"} };
         values.registry.write("s3", "legacy", entry);
         values.runtimeOptions.find = () => null;
         const install = vi.fn(async () => { throw new Error("isolated install failure"); });
@@ -140,13 +140,13 @@ describe("runtime preparation before editing", () => {
     it("uses the package version to offer updates before Add and Edit", async () => {
         const values = fixture();
         values.registry.register(["cursor"]);
-        values.registry.write("s3", "legacy", { command: "npx", args: ["-y", "conncp-s3"], env: {"S3_BUCKET":"test-bucket","S3_REGION":"us-east-1"} });
+        values.registry.write("s3", "legacy", { command: "npx", args: ["-y", "conn-mcp-s3"], env: {"S3_BUCKET":"test-bucket","S3_REGION":"us-east-1"} });
         const runtime = values.runtimeOptions.find!("s3")!;
         values.runtimeOptions.find = () => ({ ...runtime, version: "0.0.1" });
         for(const action of [["a"], ["legacy", "e"]]) {
             const text = await run(values, [...action, "n", "ESC", "q"]);
             expect(text).toContain("Installed runtime: 0.0.1. This setup:");
-            expect(text).toContain("Update the conncp runtime to the latest release before continuing?");
+            expect(text).toContain("Update the conn-mcp runtime to the latest release before continuing?");
         }
     });
 });
@@ -155,7 +155,7 @@ describe("runtime preparation before editing", () => {
 it.each(["npx", "node"])("edits a custom %s entry without requiring a runtime", async (command) => {
     const values = fixture();
     values.registry.register(["cursor"]);
-    const args = command === "npx" ? ["-y", "conncp-s3", "--custom"] : [path.join(directory, "node_modules", "conncp", "lib", "s3.js"), "--custom"];
+    const args = command === "npx" ? ["-y", "conn-mcp-s3", "--custom"] : [path.join(directory, "node_modules", "conn-mcp", "lib", "s3.js"), "--custom"];
     const entry = { command, args, env: {"S3_BUCKET":"test-bucket","S3_REGION":"us-east-1","S3_AUTH":"default"} };
     values.registry.write("s3", "custom", entry);
     const find = vi.fn(() => null);
@@ -167,7 +167,7 @@ it.each(["npx", "node"])("edits a custom %s entry without requiring a runtime", 
     expect(saved.command).toBe(command); expect(saved.args).toEqual(args);
     expect(saved.env.S3_DESCRIPTION).toBe("updated");
     expect(find).not.toHaveBeenCalled(); expect(install).not.toHaveBeenCalled();
-    expect(text).not.toContain("Update the conncp runtime");
+    expect(text).not.toContain("Update the conn-mcp runtime");
     expect(values.runtimeOptions.check).toHaveBeenCalledWith(saved);
     expect(text).toContain("FAILED custom: exit 7");
     expect(text).toContain("Settings remain saved.");

@@ -31,7 +31,7 @@ export interface FileContent {
 /**
  * The file operations run **fixed scripts** (`find`, `stat`, `head`, `cat`) with the
  * path single-quoted through `quoteShellArgument` — so they bypass the command guard,
- * exactly as SFTP bypasses it in `conncp-ssh`, and are governed by the path guard
+ * exactly as SFTP bypasses it in `conn-mcp-ssh`, and are governed by the path guard
  * (`allowedPaths`, read-only, the Windows-mount rules) instead. Two consequences worth
  * knowing: `WSL_ALLOW_COMMANDS` does not have to list `find` or `cat`, and a read-only
  * profile still refuses writes here because `inspectWslPath` checks `policy.readonly`.

@@ -413,7 +413,7 @@ export function buildRemoteCommand(command: string, cwd: string | undefined, tra
 
     if (cwd != null && cwd !== "") {
         const quotedCwd = quoteShellArgument(cwd);
-        lines.push(`cd ${quotedCwd} 2>/dev/null || { echo 'conncp-ssh: cannot enter the requested working directory' >&2; exit 1; }`);
+        lines.push(`cd ${quotedCwd} 2>/dev/null || { echo 'conn-mcp-ssh: cannot enter the requested working directory' >&2; exit 1; }`);
     }
 
     lines.push(command);

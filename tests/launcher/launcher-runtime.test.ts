@@ -4,8 +4,8 @@ import { bundledEntry, launchMcp, launchNewerRuntimeCli } from "@/modules/launch
 import { DELEGATED_VERSION_ENV } from "@/modules/registration/runtime";
 import type { GlobalRuntime, LaunchCommand } from "@/modules/registration/runtime";
 
-const runtime: GlobalRuntime = { command: process.execPath, args: ["/fixture/runtime/node_modules/conncp/lib/db.js"], version: "1.2.3", linked: false };
-const bundled = (kind: string): LaunchCommand => ({ command: process.execPath, args: [`/fixture/npx/conncp/lib/${kind}.js`] });
+const runtime: GlobalRuntime = { command: process.execPath, args: ["/fixture/runtime/node_modules/conn-mcp/lib/db.js"], version: "1.2.3", linked: false };
+const bundled = (kind: string): LaunchCommand => ({ command: process.execPath, args: [`/fixture/npx/conn-mcp/lib/${kind}.js`] });
 function setup() {
     const input = new PassThrough();
     const output = new PassThrough();
@@ -31,7 +31,7 @@ describe("installed runtime setup", () => {
         expect(deps.runChild).toHaveBeenCalledWith(runtime.command, [runtime.args[0], "config", "--target", "codex"], "child\n");
         expect(deps.installRuntime).not.toHaveBeenCalled();
         expect(deps.bundledEntry).not.toHaveBeenCalled();
-        expect(deps.text()).toContain("Opening Database setup · conncp 1.2.3");
+        expect(deps.text()).toContain("Opening Database setup · conn-mcp 1.2.3");
     });
     it("opens linked development runtimes directly", async () => {
         const deps = setup();
@@ -44,7 +44,7 @@ describe("installed runtime setup", () => {
         const deps = setup();
         deps.findRuntime.mockReturnValueOnce(null);
         await launchMcp({ mcpId: "s3", pendingInput: "\nchild answer\n" }, deps);
-        expect(deps.text()).toContain("conncp is not installed in the conncp runtime directory.");
+        expect(deps.text()).toContain("conn-mcp is not installed in the conn-mcp runtime directory.");
         expect(deps.text()).toContain("(Y/n)");
         expect(deps.installRuntime).toHaveBeenCalledExactlyOnceWith();
         expect(deps.findRuntime).toHaveBeenCalledTimes(2);
@@ -73,7 +73,7 @@ describe("installed runtime setup", () => {
         deps.installRuntime.mockRejectedValue(new Error("Install failed"));
         await launchMcp({ mcpId: "ssh", targetId: "cursor", pendingInput: "y\ny\nchild\n" }, deps);
         expect(deps.bundledEntry).toHaveBeenCalledExactlyOnceWith("ssh");
-        expect(deps.runChild).toHaveBeenCalledWith(process.execPath, ["/fixture/npx/conncp/lib/ssh.js", "config", "--target", "cursor"], "child\n");
+        expect(deps.runChild).toHaveBeenCalledWith(process.execPath, ["/fixture/npx/conn-mcp/lib/ssh.js", "config", "--target", "cursor"], "child\n");
         expect(deps.text()).toContain("from this launcher");
     });
     it("requires approval if a successful install is not discoverable", async () => {
@@ -97,7 +97,7 @@ describe("installed runtime setup", () => {
     it("returns a cancelled installation and child failures unchanged", async () => {
         const cancelled = setup();
         cancelled.findRuntime.mockReturnValue(null);
-        cancelled.installRuntime.mockRejectedValue(new Error("conncp runtime installation cancelled."));
+        cancelled.installRuntime.mockRejectedValue(new Error("conn-mcp runtime installation cancelled."));
         expect(await launchMcp({ mcpId: "db", pendingInput: "y\n" }, cancelled)).toBe(130);
         expect(cancelled.runChild).not.toHaveBeenCalled();
         const failed = setup();
@@ -112,7 +112,7 @@ describe("installed runtime setup", () => {
 });
 
 describe("runtime CLI delegation", () => {
-    const cliRuntime: GlobalRuntime = { command: process.execPath, args: ["/fixture/runtime/node_modules/conncp/lib/cli.js"], version: "0.8.0", linked: false };
+    const cliRuntime: GlobalRuntime = { command: process.execPath, args: ["/fixture/runtime/node_modules/conn-mcp/lib/cli.js"], version: "0.8.0", linked: false };
 
     it("delegates to the runtime cli.js when it is newer than the launcher", async () => {
         const runChild = vi.fn(async () => 0);

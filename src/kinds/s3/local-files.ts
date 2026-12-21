@@ -5,9 +5,9 @@ import { randomUUID } from "node:crypto";
 import { S3Error } from "./errors";
 import type { S3Profile } from "./profile";
 
-const protectedPart = /^(?:\.conncp|\.aws|\.ssh|\.codex|\.claude|\.cursor|\.config|\.env(?:\..*)?|credentials|id_rsa|id_ed25519|id_ecdsa|mcp\.json|\.mcp\.json|\.claude\.json|claude_desktop_config\.json)$/i;
+const protectedPart = /^(?:\.connmcp|\.aws|\.ssh|\.codex|\.claude|\.cursor|\.config|\.env(?:\..*)?|credentials|id_rsa|id_ed25519|id_ecdsa|mcp\.json|\.mcp\.json|\.claude\.json|claude_desktop_config\.json)$/i;
 function protect(file: string, profile: S3Profile): void {
-    const registryFiles = process.env.CONNCP_HOME ? ["registry.json", "registry.previous.json"].map(name => path.resolve(process.env.CONNCP_HOME!, name)) : [];
+    const registryFiles = process.env.CONN_MCP_HOME ? ["registry.json", "registry.previous.json"].map(name => path.resolve(process.env.CONN_MCP_HOME!, name)) : [];
     if(registryFiles.some(registry => path.resolve(file).toLowerCase() === registry.toLowerCase()) || file.split(/[\\/]/).some((part) => protectedPart.test(part)) || /\.(?:pem|key|p12|pfx)$/i.test(file) || (profile.caFile && path.resolve(file) === path.resolve(profile.caFile))) {
         throw new S3Error("ProtectedPath", "Credential files, private keys and MCP client configuration cannot be transferred.");
     }

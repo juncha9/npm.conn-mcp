@@ -13,16 +13,16 @@ import { removeTempDirectory } from "../support/remove-temp-directory";
 
 let directory: string;
 beforeEach(() => {
-    directory = fs.mkdtempSync(path.join(os.tmpdir(), "conncp-registration-ux-"));
-    vi.stubEnv("CONNCP_HOME", directory);
+    directory = fs.mkdtempSync(path.join(os.tmpdir(), "conn-mcp-registration-ux-"));
+    vi.stubEnv("CONN_MCP_HOME", directory);
     vi.stubEnv("NO_COLOR", undefined);
     vi.stubEnv("TERM_PROGRAM", "vscode");
 });
 afterEach(async () => {
     vi.restoreAllMocks(); vi.unstubAllEnvs(); vi.unstubAllGlobals();
-    await removeTempDirectory(directory, "conncp-registration-ux-");
+    await removeTempDirectory(directory, "conn-mcp-registration-ux-");
 }, 15_000);
-const entry = (description = "Saved host", host = "host.invalid"): McpServerEntry => ({ command: "npx", args: ["-y", "conncp-ssh"], env: { SSH_HOST: host, SSH_DESCRIPTION: description, SSH_PASSWORD: "fixture-private-password" } });
+const entry = (description = "Saved host", host = "host.invalid"): McpServerEntry => ({ command: "npx", args: ["-y", "conn-mcp-ssh"], env: { SSH_HOST: host, SSH_DESCRIPTION: description, SSH_PASSWORD: "fixture-private-password" } });
 function fixture(count = 9) {
     const targets: ConfigTarget[] = ["claude-code", "codex"].map(id => {
         const file = path.join(directory, `${id}.json`);
@@ -33,7 +33,7 @@ function fixture(count = 9) {
             removeEntry: vi.fn(name => { const data = read(); delete data[name]; fs.writeFileSync(file, JSON.stringify(data)); return { status: "written" as const, detail: file }; }) };
     });
     let installed = false;
-    const runtimeOptions: Registry["runtimeOptions"] = { find: kind => installed ? { command: process.execPath, args: [path.join(directory, `node_modules/conncp/lib/${kind}.js`)], version: "0.1.0", linked: false } : null };
+    const runtimeOptions: Registry["runtimeOptions"] = { find: kind => installed ? { command: process.execPath, args: [path.join(directory, `node_modules/conn-mcp/lib/${kind}.js`)], version: "0.1.0", linked: false } : null };
     const registry = new Registry(targets, path.join(directory, "registry.json"), runtimeOptions);
     return { registry, targets, runtimeOptions, install: () => { installed = true; }, register: () => registry.register(["claude-code", "codex"], [], registry.planRegistration(["claude-code", "codex"]).imports) };
 }
@@ -61,7 +61,7 @@ describe("registration results and next actions", () => {
         expect(result).toContain("Connections: 9");
         expect(result).toContain("Waiting for runtime - SSH");
         expect(result).toContain("Install it from Runtime, then run Sync. Your existing entries keep working.");
-        expect(result).toContain("Kept in Claude Code · Codex until conncp_ssh is applied: host_1, host_2, host_3, host_4, host_5, host_6, host_7, host_8, host_9");
+        expect(result).toContain("Kept in Claude Code · Codex until conn_ssh is applied: host_1, host_2, host_3, host_4, host_5, host_6, host_7, host_8, host_9");
         expect(result.match(/Waiting for runtime/g)).toHaveLength(1);
         expect(result).not.toContain("Could not finish"); expect(result).not.toContain("FAILED");
         expect(result).not.toContain("Connection entry kept until");
@@ -76,7 +76,7 @@ describe("registration results and next actions", () => {
         expect(f.registry.formatResults(results)).toContain("Service entries: 2 updated");
         expect(formatResults(f.registry.inspect())).toContain("Connections: 9");
         expect(f.registry.formatResults(f.registry.inspect())).toContain("2 already up to date");
-        expect(Object.keys(f.targets[0].readEntries())).toEqual(["conncp_ssh"]);
+        expect(Object.keys(f.targets[0].readEntries())).toEqual(["conn_ssh"]);
     });
     it("keeps actual service write failures red and separate from dependency waits", () => {
         const f = fixture(1); f.register(); f.install();
@@ -86,8 +86,8 @@ describe("registration results and next actions", () => {
         const plain = stripVTControlCharacters(text);
         expect(text).toContain("\u001b[31mCould not finish:");
         expect(text).toContain("\u001b[31mFAILED ");
-        expect(plain).toContain("Waiting for conncp_ssh");
-        expect(plain).toContain("Kept in Claude Code until conncp_ssh is applied: host_1");
+        expect(plain).toContain("Waiting for conn_ssh");
+        expect(plain).toContain("Kept in Claude Code until conn_ssh is applied: host_1");
         expect(plain).not.toContain("Kept in Codex");
         expect(plain).not.toContain("Waiting for runtime");
         expect(text.slice(text.indexOf("Could not finish"))).not.toContain("kept until");
@@ -104,7 +104,7 @@ describe("registration results and next actions", () => {
         expect(sync).toContain("Review differences");
         expect(sync).not.toContain("Next: open Sync to compare settings");
         const config = await screen([], p => new ManagedSession({ kind: "ssh", targets: f.targets, registryPath: f.registry.file, runtimeOptions: f.runtimeOptions }).writeStatus(p));
-        expect(config).toContain("Open Sync in the conncp menu.");
+        expect(config).toContain("Open Sync in the conn-mcp menu.");
         for(const text of [registration, sync, config]) expect(text).not.toContain("\u001b");
     });
     it("names the retaining service when nine old entries are removed only from the other service, including pipe output", async () => {
@@ -112,17 +112,17 @@ describe("registration results and next actions", () => {
         vi.mocked(f.targets[0].writeEntry).mockReturnValue({ status: "unavailable", detail: "fixture failure" });
         const text = await screen([], p => syncMenu(p, f.registry));
         expect(text).toContain("9 removed");
-        expect(text).toContain("Kept in Claude Code until conncp_ssh is applied: host_1, host_2, host_3, host_4, host_5, host_6, host_7, host_8, host_9");
+        expect(text).toContain("Kept in Claude Code until conn_ssh is applied: host_1, host_2, host_3, host_4, host_5, host_6, host_7, host_8, host_9");
         expect(text).not.toContain("Kept in Codex"); expect(text).not.toContain("Kept in Claude Code · Codex");
         expect(text).not.toContain("\u001b"); expect(text).not.toContain("fixture-private-password");
         expect(Object.keys(f.targets[0].readEntries())).toHaveLength(9);
-        expect(Object.keys(f.targets[1].readEntries())).toEqual(["conncp_ssh"]);
+        expect(Object.keys(f.targets[1].readEntries())).toEqual(["conn_ssh"]);
     });
     it("lists services separately when their retained connection names differ", async () => {
         const f = fixture(3); f.register(); f.targets[1].removeEntry("host_1");
         const text = await screen([], p => syncMenu(p, f.registry));
-        expect(text).toContain("Kept in Claude Code until conncp_ssh is applied: host_1, host_2, host_3");
-        expect(text).toContain("Kept in Codex until conncp_ssh is applied: host_2, host_3");
+        expect(text).toContain("Kept in Claude Code until conn_ssh is applied: host_1, host_2, host_3");
+        expect(text).toContain("Kept in Codex until conn_ssh is applied: host_2, host_3");
         expect(text).not.toContain("Kept in Claude Code · Codex");
         expect(text).not.toContain("\u001b");
     });
@@ -143,20 +143,20 @@ describe("registration results and next actions", () => {
         const before = fs.readFileSync(f.targets[1].location, "utf8");
         const text = await screen(["0", choice === "decline" ? "client" : choice, choice === "decline" ? "n" : "y", "b"], p => syncMenu(p, f.registry));
         expect(text).toContain("Description differs. Connection settings match.");
-        expect(text).toContain("[1] Saved in conncp"); expect(text).toContain("[2] Currently in Codex");
+        expect(text).toContain("[1] Saved in conn-mcp"); expect(text).toContain("[2] Currently in Codex");
         expect(text).toContain("Saved host"); expect(text).toContain("Externally edited description");
         expect(text).toContain("Which description should be used?");
-        expect(text).toContain("Use 1: keep conncp settings"); expect(text).toContain("Use 2: Codex -> all 2 services");
+        expect(text).toContain("Use 1: keep conn-mcp settings"); expect(text).toContain("Use 2: Codex -> all 2 services");
         expect(text).toContain("Kept in      Codex  old entry stays until this server is ready");
         expect(f.registry.read().connections.host_1.entry?.env.SSH_DESCRIPTION).toBe(choice === "client" ? "Externally edited description" : "Saved host");
         expect(fs.readFileSync(f.targets[1].location, "utf8")).toBe(before);
-        if(choice !== "decline") { f.install(); f.registry.sync(); expect(Object.keys(f.targets[1].readEntries())).toEqual(["conncp_ssh"]); }
+        if(choice !== "decline") { f.install(); f.registry.sync(); expect(Object.keys(f.targets[1].readEntries())).toEqual(["conn_ssh"]); }
     });
     it("shows both versions side by side on a wide terminal, masking secrets and wrapping complete values", () => {
         const left = "Original description " + "long text ".repeat(14), right = left + "changed suffix";
-        const text = terminal(p => compareEntries(p, [{ label: "Saved in conncp", entry: entry(left) }, { label: "Currently in Codex", entry: { ...entry(right, "changed.invalid"), env: { ...entry(right).env, SSH_PASSWORD: "different-private-password" } } }]), true, 100);
+        const text = terminal(p => compareEntries(p, [{ label: "Saved in conn-mcp", entry: entry(left) }, { label: "Currently in Codex", entry: { ...entry(right, "changed.invalid"), env: { ...entry(right).env, SSH_PASSWORD: "different-private-password" } } }]), true, 100);
         const plain = stripVTControlCharacters(text);
-        expect(plain).toMatch(/\[1\] Saved in conncp +\| \[2\] Currently in Codex/);
+        expect(plain).toMatch(/\[1\] Saved in conn-mcp +\| \[2\] Currently in Codex/);
         expect(plain).toContain("changed suffix"); expect(plain).toContain("(hidden)");
         for(const line of plain.split("\n")) expect(displayWidth(line)).toBeLessThan(100);
         expect(text).not.toContain("private-password");

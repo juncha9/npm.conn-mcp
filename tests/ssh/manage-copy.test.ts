@@ -10,7 +10,7 @@ import { createJsonFileTarget } from "@ssh/modules/manage/targets/json-file";
 
 const ENTRY: McpServerEntry = {
     command: "custom-npx",
-    args: ["--yes", "conncp-ssh", "--custom-argument"],
+    args: ["--yes", "conn-mcp-ssh", "--custom-argument"],
     env: { SSH_HOST: "example.invalid", SSH_USER: "deploy", SSH_PASSWORD: "sensitive-value", SSH_PROXY_COMMAND: "ssh -W %h:%p gateway", CUSTOM: "sensitive-value" },
 };
 const OTHER = { command: "other-mcp", args: [], env: { KEEP: "yes" } };

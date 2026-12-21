@@ -13,7 +13,7 @@ import { Prompter } from "@wsl/modules/manage/prompter";
 import { createWslCatalogServer, createWslMcpServer, wslServeOptions } from "@wsl/server";
 import { serveCatalog } from "@/modules/live/serve";
 
-/** `conncp-ssh`'s guard logs through its own logger; keep the two thresholds aligned. */
+/** `conn-mcp-ssh`'s guard logs through its own logger; keep the two thresholds aligned. */
 const SSH_LOG_LEVEL_ENV = "SSH_MCP_LOG_LEVEL";
 
 interface CliArguments {
@@ -80,13 +80,13 @@ const HELP_TEXT = [
     "  node wsl.js [--check]",
     "  node wsl.js --catalog            Load WSL connections from the shared registry",
     "  node wsl.js config [--target <client>]",
-    "  node wsl.js register           Register AI services for all conncp connections",
+    "  node wsl.js register           Register AI services for all conn-mcp connections",
     "  node wsl.js sync               Review differences and retry pending changes",
     "  node wsl.js add <name> [opts]  Save a new distro without the menu; add --help lists the options",
-    "  (lib/wsl.js of the installed conncp; the conncp menu: npx -y conncp@latest)",
+    "  (lib/wsl.js of the installed conn-mcp; the conn-mcp menu: npx -y conn-mcp@latest)",
     "",
     "Commands:",
-    "  config               Manage the WSL distros in the shared conncp catalog —",
+    "  config               Manage the WSL distros in the shared conn-mcp catalog —",
     "                       list, add, edit, remove, check, print. Asks plain questions,",
     "                       so the WSL_* names below never have to be typed.",
     "",
@@ -113,7 +113,7 @@ const HELP_TEXT = [
     `  ${LOG_LEVEL_ENV}  silent | debug | info | warn | error  (default: info, written to stderr)`,
     "",
     "Windows only — wsl.exe is the transport. The server speaks MCP over stdio; run it from an MCP client, not interactively.",
-    "Catalog: ~/.conncp/registry.json (or $CONNCP_HOME/registry.json) stores settings and passwords in plaintext.",
+    "Catalog: ~/.connmcp/registry.json (or $CONN_MCP_HOME/registry.json) stores settings and passwords in plaintext.",
 ].join("\n");
 
 /**
@@ -125,7 +125,7 @@ const HELP_TEXT = [
  */
 async function runCheckCommand(profile: WslHostProfile | null): Promise<number> {
     if (profile == null) {
-        process.stdout.write(`No WSL distro is registered — set ${SINGLE_HOST_ENV.DISTRO} (and optionally ${SINGLE_HOST_ENV.USER}), or run: npx -y conncp@latest wsl\n`);
+        process.stdout.write(`No WSL distro is registered — set ${SINGLE_HOST_ENV.DISTRO} (and optionally ${SINGLE_HOST_ENV.USER}), or run: npx -y conn-mcp@latest wsl\n`);
         return 1;
     }
 
@@ -141,7 +141,7 @@ async function main(): Promise<void> {
     const _logger = $logger.child({ context: "cli" });
 
     if (process.argv[2] === "setup") {
-        process.stderr.write("The setup command has been removed. Use npx -y conncp@latest wsl.\n");
+        process.stderr.write("The setup command has been removed. Use npx -y conn-mcp@latest wsl.\n");
         process.exitCode = 1;
         return;
     }
@@ -272,6 +272,6 @@ main().catch((error: unknown) => {
         detail = error.message;
     }
 
-    process.stderr.write(`conncp-wsl: ${detail}\n`);
+    process.stderr.write(`conn-mcp-wsl: ${detail}\n`);
     exitAfterFlush(1);
 });

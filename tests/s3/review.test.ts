@@ -93,7 +93,7 @@ describe("review regressions", () => {
     });
     it("preserves destination-specific JSON options on edit, but discards them on explicit replacement", async () => {
         const configPath = path.join(directory, "client.json");
-        const entry: McpServerEntry = { command: "npx", args: ["-y", "conncp-s3"], env: { S3_BUCKET: "test-bucket" } };
+        const entry: McpServerEntry = { command: "npx", args: ["-y", "conn-mcp-s3"], env: { S3_BUCKET: "test-bucket" } };
         await fs.writeFile(configPath, JSON.stringify({ theme: "dark", mcpServers: { connection: { ...entry, disabled: true, timeout: 60000 } } }));
         const target = createJsonFileTarget({ id: "cursor", label: "Cursor", filePath: configPath });
         target.writeEntry("connection", { ...entry, env: { S3_BUCKET: "changed-bucket" } });
@@ -124,7 +124,7 @@ describe("review regressions", () => {
     });
     it("refuses to overwrite an entry changed while editing", async () => {
         const input = new PassThrough(); const output = new PassThrough();
-        const original: McpServerEntry = { command: "npx", args: ["-y", "conncp-s3"], env: { S3_BUCKET: "original-bucket" } };
+        const original: McpServerEntry = { command: "npx", args: ["-y", "conn-mcp-s3"], env: { S3_BUCKET: "original-bucket" } };
         let current = original;
         const changed = { ...original, env: { S3_BUCKET: "external-change" } };
         const target: ConfigTarget = {

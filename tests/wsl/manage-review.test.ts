@@ -6,7 +6,7 @@ import type { ConfigTarget, McpServerEntry } from "@wsl/_types";
 import { hasMcpServerToml, parseMcpServersToml, renderMcpServerTable, writeMcpServerToml } from "@wsl/modules/manage/targets/toml-subset";
 import { createJsonFileTarget } from "@wsl/modules/manage/targets/json-file";
 
-const ENTRY: McpServerEntry = { command: "npx", args: ["-y", "conncp-wsl"], env: { KEY: "new-value" } };
+const ENTRY: McpServerEntry = { command: "npx", args: ["-y", "conn-mcp-wsl"], env: { KEY: "new-value" } };
 let directory: string;
 beforeEach(() => { directory = fs.mkdtempSync(path.join(os.tmpdir(), "mcp-wsl-review-")); });
 afterEach(() => { vi.restoreAllMocks(); fs.rmSync(directory, { recursive: true, force: true }); });
@@ -22,7 +22,7 @@ describe("TOML review regressions", () => {
     });
 
     it("reads literal keys, multiline env and escaped control characters without dropping data", () => {
-        const before = '[mcp_servers.connection]\ncommand = "npx"\nargs = ["-y", "conncp-wsl"]\n[mcp_servers.connection.env]\n\'KEY\' = """first\nsecond"""\n"ESCAPED" = "a\\bb\\fc"\n';
+        const before = '[mcp_servers.connection]\ncommand = "npx"\nargs = ["-y", "conn-mcp-wsl"]\n[mcp_servers.connection.env]\n\'KEY\' = """first\nsecond"""\n"ESCAPED" = "a\\bb\\fc"\n';
         const entry = parseMcpServersToml(before).connection;
         expect(entry.env).toEqual({ KEY: "first\nsecond", ESCAPED: "a\bb\fc" });
         expect(parseMcpServersToml(renderMcpServerTable("copy", entry)).copy).toEqual(entry);

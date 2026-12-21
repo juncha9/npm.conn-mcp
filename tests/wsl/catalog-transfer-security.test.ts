@@ -16,8 +16,8 @@ describe("catalog transfer security evidence with the installed SSH guard", () =
         const handlers = new Map<string, (args: unknown) => Promise<{ isError?: boolean }>>();
         registerFileTools({ registerTool: (name: string, _options: unknown, handler: (args: unknown) => Promise<{ isError?: boolean }>) => handlers.set(name, handler) } as unknown as McpServer,
             { host: { profile: createProfile() }, sessions: {} } as ToolContext);
-        for(const home of [path.resolve("fixture", ".conncp"), path.resolve("fixture", "custom-catalog")]) {
-            vi.stubEnv("CONNCP_HOME", home);
+        for(const home of [path.resolve("fixture", ".connmcp"), path.resolve("fixture", "custom-catalog")]) {
+            vi.stubEnv("CONN_MCP_HOME", home);
             for(const file of ["registry.json", "registry.previous.json"]) {
                 const result = await handlers.get(name)!({ localPath: path.join(home, file), remotePath: "/tmp/fixture" });
                 expect(result.isError).toBe(true);
@@ -28,14 +28,14 @@ describe("catalog transfer security evidence with the installed SSH guard", () =
 
     it.each(["read", "write"] as const)("blocks default catalog paths through Windows mounts for %s, but not native Linux paths", (access) => {
         const profile = createProfile({ allowWindows: true });
-        expect(inspectWslPath("/mnt/c/Users/fixture/.conncp/registry.json", profile, access).allowed).toBe(false);
-        expect(inspectWslPath("/mnt/c/Users/fixture/.conncp/backup.json", profile, access).allowed).toBe(false);
-        expect(inspectWslPath("/home/fixture/.conncp/registry.json", profile, access).allowed).toBe(true);
+        expect(inspectWslPath("/mnt/c/Users/fixture/.connmcp/registry.json", profile, access).allowed).toBe(false);
+        expect(inspectWslPath("/mnt/c/Users/fixture/.connmcp/backup.json", profile, access).allowed).toBe(false);
+        expect(inspectWslPath("/home/fixture/.connmcp/registry.json", profile, access).allowed).toBe(true);
     });
 
     it.runIf(process.platform === "win32")("protects only the configured custom registry through a Windows mount", () => {
         const home = path.resolve("fixture", "custom-catalog");
-        vi.stubEnv("CONNCP_HOME", home);
+        vi.stubEnv("CONN_MCP_HOME", home);
         const mount = `/mnt/${home[0].toLowerCase()}/${home.slice(3).replace(/\\/g, "/")}`;
         const profile = createProfile({ allowWindows: true });
         for(const access of ["read", "write"] as const) {

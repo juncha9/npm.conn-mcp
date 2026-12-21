@@ -8,7 +8,7 @@ import { $logger } from "@db/_libs/logger";
 
 const WINDOWS_AGENT_PIPE = "\\\\.\\pipe\\openssh-ssh-agent";
 
-/** `SHA256:<base64 without padding>` — the string `ssh-keygen -lf` and `conncp-ssh --check` print. */
+/** `SHA256:<base64 without padding>` — the string `ssh-keygen -lf` and `conn-mcp-ssh --check` print. */
 export function toHostKeyFingerprint(hostKey: Buffer): string {
     const digest = createHash("sha256").update(hostKey).digest("base64").replace(/=+$/, "");
     return `SHA256:${digest}`;
@@ -152,7 +152,7 @@ export class SshTunnel {
             },
         };
 
-        // Key file first, then password, then the SSH agent — the same order as conncp-ssh
+        // Key file first, then password, then the SSH agent — the same order as conn-mcp-ssh
         if(profile.privateKeyPath != null) {
             try {
                 config.privateKey = fs.readFileSync(profile.privateKeyPath);

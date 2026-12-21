@@ -1,4 +1,4 @@
-# conncp-db — Design record
+# conn-mcp-db — Design record
 
 ## Shared registration (current management flow)
 
@@ -10,7 +10,7 @@ Standalone registration, the shared catalog, reconciliation and package independ
 
 - `postgres-mcp` (0.3.0), the server we were using, **does not know SSH tunnels**. Its only options are `database_url`, `--access-mode` and `--transport`. Reaching a database that is not publicly exposed, such as RDS, means keeping a separate `ssh -N -L` forward running and pointing the server at `localhost` — and when that process dies, the MCP server goes down with it.
 - Its guard has two settings, "read-only" and "unrestricted", which leaves no place for our rules (never `TRUNCATE`, never `UPDATE`/`DELETE` without `WHERE`).
-- The database server takes the same shape as `conncp-ssh` and `conncp-wsl`: one server entry per target, environment variables only, a three-tier guard, `--check`.
+- The database server takes the same shape as `conn-mcp-ssh` and `conn-mcp-wsl`: one server entry per target, environment variables only, a three-tier guard, `--check`.
 
 ## 2. Scope
 

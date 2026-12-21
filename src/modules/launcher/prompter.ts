@@ -1,4 +1,4 @@
-// Selection and rendering adapted from conncp-ssh and conncp-wsl.
+// Selection and rendering adapted from conn-mcp-ssh and conn-mcp-wsl.
 import type { Readable, Writable } from "node:stream";
 import { PromptBackError, PromptClosedError } from "../prompt-errors";
 

@@ -1,4 +1,4 @@
-conncp — MCP servers for PostgreSQL databases, SSH hosts, WSL distros and S3
+conn-mcp — MCP servers for PostgreSQL databases, SSH hosts, WSL distros and S3
 buckets, with one setup menu and one shared connection catalog
 Copyright © 2026 juncha9 (https://github.com/juncha9)
 
@@ -14,4 +14,4 @@ PARTICULAR PURPOSE. See the GNU Affero General Public License for more details.
 You should have received a copy of the GNU Affero General Public License along
 with this program in the LICENSE file. If not, see <https://www.gnu.org/licenses/>.
 
-Source code: https://github.com/juncha9/npm.conncp
+Source code: https://github.com/juncha9/npm.conn-mcp

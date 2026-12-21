@@ -18,7 +18,7 @@ const CODEX_CONFIG = [
     "",
     "[mcp_servers.ssh-prod]",
     "command = \"npx\"",
-    "args = [\"-y\", \"conncp-ssh\"]",
+    "args = [\"-y\", \"conn-mcp-ssh\"]",
     "startup_timeout_sec = 30",
     "",
     "[mcp_servers.ssh-prod.env]",
@@ -35,7 +35,7 @@ const CODEX_CONFIG = [
 
 const NEW_ENTRY: McpServerEntry = {
     command: "npx",
-    args: ["-y", "conncp-ssh"],
+    args: ["-y", "conn-mcp-ssh"],
     env: {
         SSH_HOST: "10.0.0.6",
         SSH_USER: "ops",
@@ -51,7 +51,7 @@ describe("parseMcpServersToml", () => {
         expect(entries.docs).toEqual({ command: "docs-mcp", args: ["--port", "9000"], env: { DOCS_TOKEN: "abc" } });
         expect(entries["ssh-prod"]).toEqual({
             command: "npx",
-            args: ["-y", "conncp-ssh"],
+            args: ["-y", "conn-mcp-ssh"],
             env: { SSH_HOST: "10.0.0.5", SSH_USER: "deploy" },
         });
         expect(Object.keys(entries)).toEqual(["docs", "ssh-prod"]);

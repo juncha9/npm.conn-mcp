@@ -177,7 +177,7 @@ describe("S3 wire protocol and storage policy", () => {
         const s3 = store();
         await fs.mkdir(path.join(local, ".aws"));
         await fs.writeFile(path.join(local, ".aws", "credentials"), "secret");
-        for(const input of ["../escape", ".aws/credentials", ".conncp/registry.json", ".mcp.json", "private.pem"]) {
+        for(const input of ["../escape", ".aws/credentials", ".connmcp/registry.json", ".mcp.json", "private.pem"]) {
             await expect(s3.upload("file", input)).rejects.toBeDefined();
             await expect(s3.download("file", input)).rejects.toBeDefined();
         }

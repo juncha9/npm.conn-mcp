@@ -29,9 +29,9 @@ export const CWD_MARKER = "__CONN_SSH_CWD__";
 /** `ssh_list_dir` stops here — a directory with 500k entries would otherwise return megabytes. */
 export const MAX_DIRECTORY_ENTRIES = 1_000;
 
-export const SERVER_NAME = "conncp-ssh";
+export const SERVER_NAME = "conn-mcp-ssh";
 
 /** Package identity used to recognize existing MCP entries. */
-export const PACKAGE_NAME = "conncp-ssh";
+export const PACKAGE_NAME = "conn-mcp-ssh";
 
 export { PACKAGE_VERSION as SERVER_VERSION } from "@/_defs";

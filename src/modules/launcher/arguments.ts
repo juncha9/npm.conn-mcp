@@ -44,7 +44,7 @@ export function parseArguments(argv: string[]): CliArguments {
             parsed.mcpId = argument as McpId;
             continue;
         }
-        throw new Error(`Unknown argument: ${argument}. Run conncp --help for usage.`);
+        throw new Error(`Unknown argument: ${argument}. Run conn-mcp --help for usage.`);
     }
 
     return parsed;

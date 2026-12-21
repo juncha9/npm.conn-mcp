@@ -14,45 +14,45 @@ afterEach(async () => {
 });
 
 async function runCli(options: { argumentsList: string[]; input?: string; environment?: NodeJS.ProcessEnv; installed?: string[]; runtimeVersion?: string; installCliEntry?: boolean }) {
-    const directory = await mkdtemp(join(tmpdir(), "conncp-cli-test-"));
+    const directory = await mkdtemp(join(tmpdir(), "conn-mcp-cli-test-"));
     temporaryDirectories.push(directory);
     const record = join(directory, "calls.jsonl");
     const runtimeRecord = join(directory, "runtime-calls.jsonl");
-    // One installed conncp carries the entries of the listed kinds.
+    // One installed conn-mcp carries the entries of the listed kinds.
     const kinds = options.installed ?? ["db", "ssh", "wsl", "s3"];
     if(kinds.length > 0) {
-        const root = join(directory, "runtime", ...(process.platform === "win32" ? [] : ["lib"]), "node_modules", "conncp");
+        const root = join(directory, "runtime", ...(process.platform === "win32" ? [] : ["lib"]), "node_modules", "conn-mcp");
         await mkdir(join(root, "lib"), { recursive: true });
-        await writeFile(join(root, "package.json"), JSON.stringify({ name: "conncp", version: options.runtimeVersion ?? "1.2.3", type: "module", bin: Object.fromEntries(kinds.map((kind) => [`conncp-${kind}`, `lib/${kind}.js`])) }));
+        await writeFile(join(root, "package.json"), JSON.stringify({ name: "conn-mcp", version: options.runtimeVersion ?? "1.2.3", type: "module", bin: Object.fromEntries(kinds.map((kind) => [`conn-mcp-${kind}`, `lib/${kind}.js`])) }));
         for(const kind of kinds) await writeFile(join(root, "lib", `${kind}.js`), await readFile(new URL("./fixtures/runtime-cli.js", import.meta.url)));
         if(options.installCliEntry == true) {
             await writeFile(join(root, "lib", "cli.js"), [
                 'import { appendFileSync } from "node:fs";',
-                'const payload = { args: process.argv.slice(2), delegated: process.env.CONNCP_DELEGATED_VERSION ?? null, menu: process.env.CONNCP_MENU ?? null };',
-                'if(process.env.CONNCP_TEST_RUNTIME_RECORD) appendFileSync(process.env.CONNCP_TEST_RUNTIME_RECORD, JSON.stringify(payload) + "\\n");',
+                'const payload = { args: process.argv.slice(2), delegated: process.env.CONN_MCP_DELEGATED_VERSION ?? null, menu: process.env.CONN_MCP_MENU ?? null };',
+                'if(process.env.CONN_MCP_TEST_RUNTIME_RECORD) appendFileSync(process.env.CONN_MCP_TEST_RUNTIME_RECORD, JSON.stringify(payload) + "\\n");',
                 'let input = "";',
                 'process.stdin.setEncoding("utf8");',
                 'process.stdin.on("data", (chunk) => { input += chunk; });',
                 'process.stdin.on("end", () => {',
                 '    process.stdout.write(`DELEGATED_CLI:${JSON.stringify({ ...payload, input })}\\n`);',
-                '    process.exitCode = Number(process.env.CONNCP_TEST_EXIT_CODE ?? "0");',
+                '    process.exitCode = Number(process.env.CONN_MCP_TEST_EXIT_CODE ?? "0");',
                 '});',
             ].join("\n"));
         }
     }
     const environment = { ...process.env };
     for(const key of Object.keys(environment)) {
-        if(key.toLowerCase() === "npm_execpath" || key.startsWith("CONNCP_TEST_") == true) {
+        if(key.toLowerCase() === "npm_execpath" || key.startsWith("CONN_MCP_TEST_") == true) {
             delete environment[key];
         }
     }
-    const child = spawn(process.execPath, [process.env.CONNCP_TEST_BUILT_CLI ?? resolve("lib/cli.js"), ...options.argumentsList], {
+    const child = spawn(process.execPath, [process.env.CONN_MCP_TEST_BUILT_CLI ?? resolve("lib/cli.js"), ...options.argumentsList], {
         env: {
             ...environment,
             npm_execpath: resolve("tests/launcher/fixtures/npm-cli.js"),
-            CONNCP_TEST_RECORD: record,
-            CONNCP_TEST_RUNTIME_RECORD: runtimeRecord,
-            CONNCP_HOME: directory,
+            CONN_MCP_TEST_RECORD: record,
+            CONN_MCP_TEST_RUNTIME_RECORD: runtimeRecord,
+            CONN_MCP_HOME: directory,
             HOME: directory,
             USERPROFILE: directory,
             CODEX_HOME: join(directory, ".codex"),
@@ -110,7 +110,7 @@ describe("built CLI process boundary", () => {
     it.each(["db", "ssh", "s3"])("forwards add %s --help to the bundled kind", async kind => {
         const result = await runCli({ argumentsList: ["add", kind, "--help"] });
         expect(result.code).toBe(0);
-        expect(result.stdout).toContain(`Usage: conncp add ${kind} <name>`);
+        expect(result.stdout).toContain(`Usage: conn-mcp add ${kind} <name>`);
         expect(result.calls).toEqual([]);
         expect(result.runtimeCalls).toEqual([]);
     }, 20_000);
@@ -124,7 +124,7 @@ describe("built CLI process boundary", () => {
     it("prints help and version without resolving or launching a package", async () => {
         const help = await runCli({ argumentsList: ["--help"] });
         expect(help.code).toBe(0);
-        expect(help.output).toContain("conncp [setup|config]");
+        expect(help.output).toContain("conn-mcp [setup|config]");
         expect(help.calls).toEqual([]);
         const version = await runCli({ argumentsList: ["--version"] });
         const manifest = JSON.parse(await readFile(new URL("../../package.json", import.meta.url), "utf8"));
@@ -137,7 +137,7 @@ describe("built CLI process boundary", () => {
         expect(result.code).toBe(0);
         expect(result.calls).toEqual([]);
         expect(result.runtimeCalls).toEqual([["config", "--target", "codex"]]);
-        expect(result.output).toContain(`setup · conncp 1.2.3`);
+        expect(result.output).toContain(`setup · conn-mcp 1.2.3`);
         expect(result.output).toContain('CHILD_INPUT:"quit\\n"');
     }, 20_000);
 
@@ -161,7 +161,7 @@ describe("built CLI process boundary", () => {
     }, 20_000);
 
     it("propagates a setup failure in direct mode", async () => {
-        const result = await runCli({ argumentsList: ["ssh"], environment: { CONNCP_TEST_EXIT_CODE: "7" } });
+        const result = await runCli({ argumentsList: ["ssh"], environment: { CONN_MCP_TEST_EXIT_CODE: "7" } });
         expect(result.code, JSON.stringify(result)).toBe(7);
     }, 20_000);
 
@@ -169,10 +169,10 @@ describe("built CLI process boundary", () => {
         const result = await runCli({ argumentsList: ["db", "--target", "cursor"], installed: [], input: "\nquit\n" });
         expect(result.code, result.output).toBe(0);
         expect(result.calls.map((call) => call[0])).toEqual(["install"]);
-        expect(result.calls[0]).toContain("conncp@latest");
+        expect(result.calls[0]).toContain("conn-mcp@latest");
         expect(result.runtimeCalls).toEqual([["config", "--target", "cursor"]]);
         expect(result.output).toContain('CHILD_INPUT:"quit\\n"');
-        expect(result.output).toContain("Opening Database setup · conncp 9.8.7");
+        expect(result.output).toContain("Opening Database setup · conn-mcp 9.8.7");
     }, 20_000);
 
     it("preserves menu read-ahead through installation and child handoff", async () => {
@@ -183,7 +183,7 @@ describe("built CLI process boundary", () => {
     }, 20_000);
 
     it("does not open any setup when installation fails and the fallback answer is blank", async () => {
-        const result = await runCli({ argumentsList: ["ssh"], installed: [], input: "y\n\n", environment: { CONNCP_TEST_FAIL_INSTALL: "1" } });
+        const result = await runCli({ argumentsList: ["ssh"], installed: [], input: "y\n\n", environment: { CONN_MCP_TEST_FAIL_INSTALL: "1" } });
         expect(result.code).toBe(1);
         expect(result.calls.map((call) => call[0])).toEqual(["install"]);
         expect(result.output).toContain("registry denied installation");
@@ -192,10 +192,10 @@ describe("built CLI process boundary", () => {
     }, 20_000);
 
     it("opens the kind's setup from this launcher's own package after approval, without npm exec", async () => {
-        const result = await runCli({ argumentsList: ["s3", "--target", "codex"], installed: [], input: "y\ny\nq\n", environment: { CONNCP_TEST_FAIL_INSTALL: "1" } });
+        const result = await runCli({ argumentsList: ["s3", "--target", "codex"], installed: [], input: "y\ny\nq\n", environment: { CONN_MCP_TEST_FAIL_INSTALL: "1" } });
         expect(result.code, result.output).toBe(0);
         expect(result.calls.map((call) => call[0])).toEqual(["install"]);
-        expect(result.output).toContain("Opening S3 setup · conncp");
+        expect(result.output).toContain("Opening S3 setup · conn-mcp");
         expect(result.output).toContain("from this launcher");
         expect(result.output).toContain("S3 connections");
         expect(result.runtimeCalls).toEqual([]);
@@ -220,12 +220,12 @@ describe("built CLI process boundary", () => {
         expect(result.output).toContain('DELEGATED_CLI:{"args":["register","--target","future-client"],"delegated":"9.8.7","menu":null,"input":"q\\n"}');
     }, 20_000);
 
-    it("does not re-delegate when CONNCP_DELEGATED_VERSION already matches the installed runtime", async () => {
+    it("does not re-delegate when CONN_MCP_DELEGATED_VERSION already matches the installed runtime", async () => {
         const result = await runCli({
             argumentsList: ["--version"],
             runtimeVersion: "9.8.7",
             installCliEntry: true,
-            environment: { CONNCP_DELEGATED_VERSION: "9.8.7" },
+            environment: { CONN_MCP_DELEGATED_VERSION: "9.8.7" },
         });
         const manifest = JSON.parse(await readFile(new URL("../../package.json", import.meta.url), "utf8"));
         expect(result.code, result.output).toBe(0);
@@ -238,12 +238,12 @@ describe("built CLI process boundary", () => {
             argumentsList: [],
             runtimeVersion: "0.0.1",
             installCliEntry: true,
-            environment: { CONNCP_TEST_INSTALL_CLI: "1" },
+            environment: { CONN_MCP_TEST_INSTALL_CLI: "1" },
             input: "runtime\nupdate\nregister\n",
         });
         expect(result.code, result.output).toBe(0);
         expect(result.calls.map((call) => call[0])).toEqual(["install"]);
-        expect(result.output).toContain("The setup menu will reopen in conncp 9.8.7.");
+        expect(result.output).toContain("The setup menu will reopen in conn-mcp 9.8.7.");
         expect(result.output).toContain('DELEGATED_CLI:{"args":[],"delegated":"9.8.7","menu":null,"input":"register\\n"}');
     }, 20_000);
 });

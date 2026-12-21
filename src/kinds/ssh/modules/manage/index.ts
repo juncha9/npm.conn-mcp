@@ -320,7 +320,7 @@ async function manageHost(
 }
 
 /**
- * `npx -y conncp@latest ssh` — an interactive manager for the SSH hosts registered in an MCP
+ * `npx -y conn-mcp@latest ssh` — an interactive manager for the SSH hosts registered in an MCP
  * client's config. The hosts themselves are the menu: pick one to edit, check, copy, print or
  * remove it, or pick an action below them. The `SSH_*` names never have to be typed.
  *
@@ -477,7 +477,7 @@ export async function runTargetConfigCommand(options: ConfigCommandOptions): Pro
     }
 }
 
-/** Kind-specific configuration over the shared conncp catalog. */
+/** Kind-specific configuration over the shared conn-mcp catalog. */
 export async function runConfigCommand(options: ConfigCommandOptions): Promise<number> {
     const management = new ManagedSession({ kind: "ssh", version: SERVER_VERSION, targets: options.targets ?? listConfigTargets(), registryPath: options.registryPath, mode: options.mode, targetId: options.targetId, runtimeOptions: options.runtimeOptions });
     return runTargetConfigCommand({ ...options, targets: [management.target], targetId: undefined, management });

@@ -43,7 +43,7 @@ export function buildDistroScript(command: string, cwd: string | undefined, trac
 
     if (cwd != null && cwd !== "") {
         const quotedCwd = quoteShellArgument(cwd);
-        lines.push(`cd ${quotedCwd} 2>/dev/null || { echo 'conncp-wsl: cannot enter the requested working directory' >&2; exit 1; }`);
+        lines.push(`cd ${quotedCwd} 2>/dev/null || { echo 'conn-mcp-wsl: cannot enter the requested working directory' >&2; exit 1; }`);
     }
 
     lines.push(command);

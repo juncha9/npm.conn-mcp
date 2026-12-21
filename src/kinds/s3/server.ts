@@ -29,7 +29,7 @@ export function registerS3Tools(server: McpServer, store: S3Store | null, connec
         metadata: z.record(z.string(), z.string()).optional().describe("Full replacement user metadata; lowercase ASCII names, printable ASCII values, at most 2048 bytes."),
     };
     const requireStore = () => {
-        if(!store) throw new S3Error("NotConfigured", "Run npx -y conncp@latest s3, or set S3_BUCKET and the connection environment variables.");
+        if(!store) throw new S3Error("NotConfigured", "Run npx -y conn-mcp@latest s3, or set S3_BUCKET and the connection environment variables.");
         return store;
     };
     const result = async (work: () => unknown | Promise<unknown>) => {
@@ -43,7 +43,7 @@ export function registerS3Tools(server: McpServer, store: S3Store | null, connec
     };
     const readAnnotations = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true };
     const writeAnnotations = { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true };
-    server.registerTool("s3_info", { description: "Connection scope, policies, limits and compatibility status without credentials.", inputSchema: {}, annotations: readAnnotations }, () => result(() => store?.info() ?? { configured: false, setup: "Run conncp-s3 config. AWS S3 and S3-compatible storage are supported, one bucket per connection." }));
+    server.registerTool("s3_info", { description: "Connection scope, policies, limits and compatibility status without credentials.", inputSchema: {}, annotations: readAnnotations }, () => result(() => store?.info() ?? { configured: false, setup: "Run conn-mcp-s3 config. AWS S3 and S3-compatible storage are supported, one bucket per connection." }));
     server.registerTool("s3_list", {
         description: "List one page of objects and common prefixes. Default delimiter is /. Reuse a cursor with the same prefix, recursive flag and limit; it expires when this server restarts.",
         inputSchema: { prefix: z.string().optional(), recursive: z.boolean().optional(), limit: z.number().int().positive().max(1000).optional(), cursor: z.string().max(65536).optional() }, annotations: readAnnotations,

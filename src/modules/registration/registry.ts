@@ -25,7 +25,7 @@ export interface RegistryState {
     connections: Record<string, Connection>;
     sessions?: Partial<Record<McpKind, { mode: "catalog" | "individual"; entry: McpServerEntry; applied: Partial<Record<ClientId, string>> }>>;
 }
-export const sessionName = (kind: McpKind): string => `conncp_${kind}`;
+export const sessionName = (kind: McpKind): string => `conn_${kind}`;
 export interface SessionPlan {
     kind: McpKind;
     mode: "catalog" | "individual";
@@ -60,7 +60,7 @@ const validEntry = (value: unknown): value is McpServerEntry => record(value)
 
 export class RegistryError extends Error {}
 
-export const nameInUse = (name: string) => `The name ${name} is already in use, or still being removed from an AI service. Nothing was changed; choose another name, or open the setup menu (conncp) to edit it or run Sync.`;
+export const nameInUse = (name: string) => `The name ${name} is already in use, or still being removed from an AI service. Nothing was changed; choose another name, or open the setup menu (conn-mcp) to edit it or run Sync.`;
 
 export function entryHash(entry: McpServerEntry): string {
     return createHash("sha256").update(JSON.stringify([entry.command, entry.args, Object.entries(entry.env).sort(([a], [b]) => a.localeCompare(b))])).digest("hex");
@@ -109,7 +109,7 @@ export class Registry {
 
     cliRuntime(): GlobalRuntime | null { return (this.runtimeOptions.findCli ?? findGlobalCliRuntime)(); }
 
-    /** The installed conncp package, whichever kind is asked: one package carries them all. */
+    /** The installed conn-mcp package, whichever kind is asked: one package carries them all. */
     installedRuntime(): GlobalRuntime | null { return this.globalRuntime("db"); }
 
     latestRuntime(): Promise<string | null> { return (this.runtimeOptions.latest ?? latestRuntimeVersion)(); }
@@ -122,14 +122,14 @@ export class Registry {
 
     private validateName(kind: McpKind, name: string): void {
         if(!/^[A-Za-z0-9_-]+$/.test(name) || name.length > maxConnectionNameLength(kind)) throw new RegistryError(`Connection names must use 1-${maxConnectionNameLength(kind)} ASCII letters, digits, underscores or hyphens for ${kind.toUpperCase()}. Rename this connection before saving.`);
-        if(KINDS.some(value => sessionName(value) === name)) throw new RegistryError("Names conncp_db, conncp_ssh, conncp_wsl and conncp_s3 are reserved for session servers. Choose another name.");
+        if(KINDS.some(value => sessionName(value) === name)) throw new RegistryError("Names conn_db, conn_ssh, conn_wsl and conn_s3 are reserved for session servers. Choose another name.");
     }
 
     sessionEntry(kind: McpKind): McpServerEntry {
-        if(path.basename(this.file) !== "registry.json") throw new RegistryError("Session mode requires a catalog named registry.json in the conncp catalog directory.");
+        if(path.basename(this.file) !== "registry.json") throw new RegistryError("Session mode requires a catalog named registry.json in the conn-mcp catalog directory.");
         const runtime = this.requireRuntime(kind);
         const env: Record<string, string> = {};
-        if(process.env.CONNCP_HOME || path.resolve(this.file) !== path.resolve(defaultCatalogPath())) env.CONNCP_HOME = path.dirname(path.resolve(this.file));
+        if(process.env.CONN_MCP_HOME || path.resolve(this.file) !== path.resolve(defaultCatalogPath())) env.CONN_MCP_HOME = path.dirname(path.resolve(this.file));
         return { command: runtime.command, args: [...runtime.args, "--catalog"], env };
     }
 
@@ -196,7 +196,7 @@ export class Registry {
         return await checkConnections(prompter, entries, this.runtimeOptions.check) && !pending;
     }
 
-    /** Installs or updates conncp, which carries every kind; returns the given kind's launch. */
+    /** Installs or updates conn-mcp, which carries every kind; returns the given kind's launch. */
     async installRuntime(kind: McpKind = "db"): Promise<GlobalRuntime> {
         if(this.installedRuntime()?.linked) throw new RegistryError("This is a linked development installation. Build or update its source checkout instead.");
         await (this.runtimeOptions.install ?? installGlobalRuntime)();
@@ -205,7 +205,7 @@ export class Registry {
 
     private requireRuntime(kind: McpKind): GlobalRuntime {
         const runtime = this.globalRuntime(kind);
-        if(!runtime) throw new RegistryError(`Install the conncp runtime first: ${runtimeInstallCommand()}. Then reopen Runtime.`);
+        if(!runtime) throw new RegistryError(`Install the conn-mcp runtime first: ${runtimeInstallCommand()}. Then reopen Runtime.`);
         return runtime;
     }
 
@@ -214,24 +214,24 @@ export class Registry {
         try { text = fs.readFileSync(this.file, "utf8"); this.observedText = text; }
         catch(error) {
             if((error as NodeJS.ErrnoException).code === "ENOENT") { this.observedText = null; return { version: 2, defaultMode: "catalog", clients: [], connections: {}, sessions: {} }; }
-            throw new RegistryError("Cannot read the conncp registry. Check its permissions.");
+            throw new RegistryError("Cannot read the conn-mcp registry. Check its permissions.");
         }
         let value: unknown;
-        try { value = JSON.parse(text); } catch { throw new RegistryError("Invalid conncp registry JSON; the file was not changed."); }
-        if(!record(value) || ![1, 2].includes(value.version as number)) throw new RegistryError("Unsupported conncp registry version; update this MCP package before changing it.");
+        try { value = JSON.parse(text); } catch { throw new RegistryError("Invalid conn-mcp registry JSON; the file was not changed."); }
+        if(!record(value) || ![1, 2].includes(value.version as number)) throw new RegistryError("Unsupported conn-mcp registry version; update this MCP package before changing it.");
         if(!Array.isArray(value.clients) || !value.clients.every((id) => typeof id === "string" && own(CLIENT_LABELS, id))
-            || new Set(value.clients).size !== value.clients.length || !record(value.connections)) throw new RegistryError("Invalid conncp registry; the file was not changed.");
+            || new Set(value.clients).size !== value.clients.length || !record(value.connections)) throw new RegistryError("Invalid conn-mcp registry; the file was not changed.");
         for(const [name, connection] of Object.entries(value.connections)) {
             if(!name.trim() || !record(connection) || !KINDS.includes(connection.kind as McpKind)
                 || !(connection.entry === null || validEntry(connection.entry)) || !record(connection.applied)
                 || Object.entries(connection.applied).some(([id, hash]) => !own(CLIENT_LABELS, id) || typeof hash !== "string" || !/^[a-f0-9]{64}$/.test(hash))
-                || (connection.replacement != null && typeof connection.replacement !== "string")) throw new RegistryError("Invalid conncp registry entry; the file was not changed.");
+                || (connection.replacement != null && typeof connection.replacement !== "string")) throw new RegistryError("Invalid conn-mcp registry entry; the file was not changed.");
         }
         if(value.version === 2) {
             if(!record(value.sessions) || value.defaultMode !== undefined && !["catalog", "individual"].includes(value.defaultMode as string)) throw new RegistryError("Invalid session server state; the file was not changed.");
             for(const [kind, session] of Object.entries(value.sessions)) {
                 if(!KINDS.includes(kind as McpKind) || !record(session) || !["catalog", "individual"].includes(session.mode as string)
-                    || !validEntry(session.entry) || !catalogLaunch(session.entry, kind as McpKind) || Object.keys(session.entry.env).some(key => key !== "CONNCP_HOME") || !record(session.applied)
+                    || !validEntry(session.entry) || !catalogLaunch(session.entry, kind as McpKind) || Object.keys(session.entry.env).some(key => key !== "CONN_MCP_HOME") || !record(session.applied)
                     || Object.entries(session.applied).some(([id, hash]) => !own(CLIENT_LABELS, id) || typeof hash !== "string" || !/^[a-f0-9]{64}$/.test(hash))) throw new RegistryError("Invalid session server state; the file was not changed.");
                 if(own(value.connections, sessionName(kind as McpKind))) throw new RegistryError("A connection uses a reserved session server name; the file was not changed.");
             }
@@ -242,7 +242,7 @@ export class Registry {
     private save(state: RegistryState): void {
         const after = JSON.stringify(state, null, 2) + "\n";
         updateConfigFile(this.file, (before) => {
-            if(this.observedText !== undefined && before !== (this.observedText ?? "")) throw new RegistryError("The conncp catalog changed outside this command. Reload it and retry Sync.");
+            if(this.observedText !== undefined && before !== (this.observedText ?? "")) throw new RegistryError("The conn-mcp catalog changed outside this command. Reload it and retry Sync.");
             return after;
         }, { beforeCommit: before => {
             if(before !== null && !this.backupCaptured) {
@@ -269,7 +269,7 @@ export class Registry {
                     try { process.kill(pid, 0); } catch(probe) { abandoned = (probe as NodeJS.ErrnoException).code === "ESRCH"; }
                 }
             } catch { /* Another editor may still be creating it. */ }
-            if(!abandoned) throw new RegistryError("Another conncp configuration command is running. Finish it and retry.");
+            if(!abandoned) throw new RegistryError("Another conn-mcp configuration command is running. Finish it and retry.");
             fs.unlinkSync(lock);
             descriptor = fs.openSync(lock, "wx", 0o600);
         }
@@ -435,7 +435,7 @@ export class Registry {
                     }
                     else if(exists && (!actual || !previous || hash !== previous)) {
                         report("conflict", actual && desired ? describeDifferences([desired, actual])
-                            : actual ? "Changed outside conncp; review before removing this entry."
+                            : actual ? "Changed outside conn-mcp; review before removing this entry."
                             : "This name is used by another server type; choose another name.");
                     }
                     else {
@@ -523,7 +523,7 @@ export class Registry {
             if(sessionKind) {
                 const actual = this.targets.find(item => item.id === client)?.readEntries()[name];
                 if(!actual || entryHash(actual) !== entryHash(expected)) throw new RegistryError("Settings changed since review; run Sync again.");
-                if(useClient || entryKind(actual) !== sessionKind) throw new RegistryError("Session launches can only be restored from conncp. Keep external settings or rename the conflicting entry manually.");
+                if(useClient || entryKind(actual) !== sessionKind) throw new RegistryError("Session launches can only be restored from conn-mcp. Keep external settings or rename the conflicting entry manually.");
                 state.sessions![sessionKind]!.applied[client] = entryHash(actual);
                 return;
             }
@@ -547,7 +547,7 @@ export class Registry {
         const registry = this;
         let snapshot: Record<string, McpServerEntry> | undefined;
         const expected = (name: string) => snapshot ? (own(snapshot, name) ? entryHash(snapshot[name]) : null) : undefined;
-        const saved = (results: SyncResult[]): ConfigWriteResult => ({ status: "written", detail: registry.formatResults(results, "Saved in the shared conncp catalog.") });
+        const saved = (results: SyncResult[]): ConfigWriteResult => ({ status: "written", detail: registry.formatResults(results, "Saved in the shared conn-mcp catalog.") });
         const prepare = (name: string, entry: McpServerEntry, oldName?: string): McpServerEntry => {
             if(!registry.read().clients.length) throw new RegistryError("Register at least one AI service before saving a connection.");
             const prior = snapshot && own(snapshot, oldName ?? name) ? snapshot[oldName ?? name] : undefined;

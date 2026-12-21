@@ -18,16 +18,16 @@ import { removeTempDirectory } from "../support/remove-temp-directory";
 let directory: string;
 
 beforeEach(() => {
-    directory = fs.mkdtempSync(path.join(os.tmpdir(), "conncp-antigravity-"));
+    directory = fs.mkdtempSync(path.join(os.tmpdir(), "conn-mcp-antigravity-"));
     vi.spyOn(os, "homedir").mockReturnValue(directory);
-    vi.stubEnv("CONNCP_HOME", directory);
+    vi.stubEnv("CONN_MCP_HOME", directory);
     vi.stubEnv("PATH", "");
 });
 
 afterEach(async () => {
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
-    await removeTempDirectory(directory, "conncp-antigravity-");
+    await removeTempDirectory(directory, "conn-mcp-antigravity-");
 }, 15_000);
 
 function createFakeAgyCli(baseDirectory: string): { executable: string; callsPath: string } {
@@ -142,16 +142,16 @@ describe("Antigravity target registration", () => {
     });
 
     it("builds agy mcp add arguments with -t stdio, -e pairs and -- separator", () => {
-        const args = toAntigravityAddArguments("conncp_db", {
+        const args = toAntigravityAddArguments("conn_db", {
             command: "C:\\Program Files\\nodejs\\node.exe",
             args: ["C:\\runtime\\lib\\db.js", "--catalog"],
-            env: { CONNCP_HOME: "C:\\custom home", EMPTY: "" },
+            env: { CONN_MCP_HOME: "C:\\custom home", EMPTY: "" },
         });
         expect(args).toEqual([
             "mcp", "add", "-t", "stdio",
-            "-e", "CONNCP_HOME=C:\\custom home",
+            "-e", "CONN_MCP_HOME=C:\\custom home",
             "-e", "EMPTY=",
-            "conncp_db", "--",
+            "conn_db", "--",
             "C:\\Program Files\\nodejs\\node.exe",
             "C:\\runtime\\lib\\db.js", "--catalog",
         ]);
@@ -162,7 +162,7 @@ describe("Antigravity target registration", () => {
         const target = createAntigravityTarget({ executable: executable, homeDirectory: directory });
         const runtimeEntry = (kind: string) => ({
             command: process.execPath,
-            args: [path.join(directory, "runtime", "node_modules", "conncp", "lib", `${kind}.js`)],
+            args: [path.join(directory, "runtime", "node_modules", "conn-mcp", "lib", `${kind}.js`)],
             version: "0.6.1",
             linked: false,
         });
@@ -175,12 +175,12 @@ describe("Antigravity target registration", () => {
             env: { DB_DRIVER: "postgres", DB_HOST: "db.invalid", DB_NAME: "app", DB_USER: "tester", DB_PASSWORD: "fixture-password" },
         };
         const writeResults = registry.write("db", "app_db", dbEntry);
-        expect(writeResults.some((item) => item.client === "antigravity" && item.name === "conncp_db" && item.status === "synced")).toBe(true);
+        expect(writeResults.some((item) => item.client === "antigravity" && item.name === "conn_db" && item.status === "synced")).toBe(true);
 
         // Removing an absent entry is idempotent and does not invoke agy mcp remove.
         expect(target.removeEntry("non_existent").status).toBe("written");
 
-        // Unregister removes conncp_db through agy mcp remove.
+        // Unregister removes conn_db through agy mcp remove.
         registry.register([]);
         expect(target.readEntries()).toEqual({});
 
@@ -188,21 +188,21 @@ describe("Antigravity target registration", () => {
         expect(calls).toHaveLength(2);
         expect(calls[0].home).toBe(directory);
         expect(calls[0].args.slice(0, 4)).toEqual(["mcp", "add", "-t", "stdio"]);
-        expect(calls[0].args).toContain("conncp_db");
+        expect(calls[0].args).toContain("conn_db");
         expect(calls[0].args).toContain("--");
         expect(calls[1].home).toBe(directory);
-        expect(calls[1].args).toEqual(["mcp", "remove", "conncp_db"]);
+        expect(calls[1].args).toEqual(["mcp", "remove", "conn_db"]);
     });
 
     it("reports agy CLI failures and rejects invalid env names without clobbering config", () => {
         const { executable } = createFakeAgyCli(directory);
         const target = createAntigravityTarget({ executable: executable, homeDirectory: directory });
 
-        const invalidEnv = target.writeEntry("conncp_db", { command: "node", args: ["db.js"], env: { "BAD=KEY": "1" } });
+        const invalidEnv = target.writeEntry("conn_db", { command: "node", args: ["db.js"], env: { "BAD=KEY": "1" } });
         expect(invalidEnv.status).toBe("unavailable");
 
         vi.stubEnv("FAKE_AGY_FAIL", "1");
-        const failed = target.writeEntry("conncp_db", { command: "node", args: ["db.js"], env: {} });
+        const failed = target.writeEntry("conn_db", { command: "node", args: ["db.js"], env: {} });
         expect(failed.status).toBe("unavailable");
         expect(failed.detail).toContain("agy exited with 2");
         expect(failed.detail).toContain("simulated agy failure");
@@ -222,7 +222,7 @@ describe("Antigravity target registration", () => {
         const target = createAntigravityTarget({ executable: null, homeDirectory: directory });
         const runtimeEntry = (kind: string) => ({
             command: process.execPath,
-            args: [path.join(directory, "runtime", "node_modules", "conncp", "lib", `${kind}.js`)],
+            args: [path.join(directory, "runtime", "node_modules", "conn-mcp", "lib", `${kind}.js`)],
             version: "0.6.1",
             linked: false,
         });
@@ -235,41 +235,41 @@ describe("Antigravity target registration", () => {
             env: { DB_DRIVER: "postgres", DB_HOST: "db.invalid", DB_NAME: "app", DB_USER: "tester", DB_PASSWORD: "fixture-password" },
         };
         const writeResults = registry.write("db", "app_db", dbEntry);
-        expect(writeResults.some((item) => item.client === "antigravity" && item.name === "conncp_db" && item.status === "synced")).toBe(true);
+        expect(writeResults.some((item) => item.client === "antigravity" && item.name === "conn_db" && item.status === "synced")).toBe(true);
 
         const afterWrite = JSON.parse(fs.readFileSync(configPath, "utf8")) as { mcpServers: Record<string, Record<string, unknown>> };
         expect(afterWrite.mcpServers.unrelated_tool).toEqual({ command: "other-mcp", args: ["--flag"], env: {} });
         expect(afterWrite.mcpServers.remote_http).toEqual({ url: "https://mcp.example.invalid/mcp" });
-        expect(afterWrite.mcpServers.conncp_db).toMatchObject({
+        expect(afterWrite.mcpServers.conn_db).toMatchObject({
             command: process.execPath,
-            args: [path.join(directory, "runtime", "node_modules", "conncp", "lib", "db.js"), "--catalog"],
+            args: [path.join(directory, "runtime", "node_modules", "conn-mcp", "lib", "db.js"), "--catalog"],
         });
 
         // Client-owned options like Antigravity's `disabled: true` survive fallback JSON updates unless replaced.
-        afterWrite.mcpServers.conncp_db.disabled = true;
+        afterWrite.mcpServers.conn_db.disabled = true;
         fs.writeFileSync(configPath, JSON.stringify(afterWrite, null, 2));
-        target.writeEntry("conncp_db", {
+        target.writeEntry("conn_db", {
             command: process.execPath,
-            args: [path.join(directory, "runtime", "node_modules", "conncp", "lib", "db.js"), "--catalog"],
-            env: { CONNCP_HOME: directory },
+            args: [path.join(directory, "runtime", "node_modules", "conn-mcp", "lib", "db.js"), "--catalog"],
+            env: { CONN_MCP_HOME: directory },
         });
         const afterUpdate = JSON.parse(fs.readFileSync(configPath, "utf8")) as { mcpServers: Record<string, Record<string, unknown>> };
-        expect(afterUpdate.mcpServers.conncp_db.disabled).toBe(true);
-        expect(afterUpdate.mcpServers.conncp_db.env).toEqual({ CONNCP_HOME: directory });
+        expect(afterUpdate.mcpServers.conn_db.disabled).toBe(true);
+        expect(afterUpdate.mcpServers.conn_db.env).toEqual({ CONN_MCP_HOME: directory });
 
         // Replace discards client-owned options.
-        target.writeEntry("conncp_db", {
+        target.writeEntry("conn_db", {
             command: process.execPath,
-            args: [path.join(directory, "runtime", "node_modules", "conncp", "lib", "db.js"), "--catalog"],
-            env: { CONNCP_HOME: directory },
+            args: [path.join(directory, "runtime", "node_modules", "conn-mcp", "lib", "db.js"), "--catalog"],
+            env: { CONN_MCP_HOME: directory },
         }, { replace: true });
         const afterReplace = JSON.parse(fs.readFileSync(configPath, "utf8")) as { mcpServers: Record<string, Record<string, unknown>> };
-        expect(afterReplace.mcpServers.conncp_db.disabled).toBeUndefined();
+        expect(afterReplace.mcpServers.conn_db.disabled).toBeUndefined();
 
-        // Unregister removes conncp entries while keeping unrelated stdio and HTTP servers.
+        // Unregister removes conn-mcp entries while keeping unrelated stdio and HTTP servers.
         registry.register([]);
         const afterUnregister = JSON.parse(fs.readFileSync(configPath, "utf8")) as { mcpServers: Record<string, Record<string, unknown>> };
-        expect(afterUnregister.mcpServers.conncp_db).toBeUndefined();
+        expect(afterUnregister.mcpServers.conn_db).toBeUndefined();
         expect(afterUnregister.mcpServers.unrelated_tool).toEqual({ command: "other-mcp", args: ["--flag"], env: {} });
         expect(afterUnregister.mcpServers.remote_http).toEqual({ url: "https://mcp.example.invalid/mcp" });
     });
@@ -280,14 +280,14 @@ describe("Antigravity target registration", () => {
         fs.mkdirSync(configDir, { recursive: true });
         fs.writeFileSync(configPath, JSON.stringify({
             mcpServers: {
-                conncp_db: { serverUrl: "https://mcp.example.invalid/mcp", disabled: false },
+                conn_db: { serverUrl: "https://mcp.example.invalid/mcp", disabled: false },
             },
         }, null, 2));
 
         const target = createAntigravityTarget({ executable: null, homeDirectory: directory });
         const runtimeEntry = (kind: string) => ({
             command: process.execPath,
-            args: [path.join(directory, "runtime", "node_modules", "conncp", "lib", `${kind}.js`)],
+            args: [path.join(directory, "runtime", "node_modules", "conn-mcp", "lib", `${kind}.js`)],
             version: "0.6.1",
             linked: false,
         });
@@ -299,9 +299,9 @@ describe("Antigravity target registration", () => {
             args: runtimeEntry("db").args,
             env: { DB_DRIVER: "postgres", DB_HOST: "db.invalid", DB_NAME: "app", DB_USER: "tester", DB_PASSWORD: "fixture-password" },
         });
-        expect(writeResults.find((item) => item.client === "antigravity" && item.name === "conncp_db")?.status).toBe("conflict");
+        expect(writeResults.find((item) => item.client === "antigravity" && item.name === "conn_db")?.status).toBe("conflict");
         const afterConflict = JSON.parse(fs.readFileSync(configPath, "utf8")) as { mcpServers: Record<string, Record<string, unknown>> };
-        expect(afterConflict.mcpServers.conncp_db.serverUrl).toBe("https://mcp.example.invalid/mcp");
+        expect(afterConflict.mcpServers.conn_db.serverUrl).toBe("https://mcp.example.invalid/mcp");
     });
 
     it("preselects Antigravity in Register menu when --target antigravity is passed", async () => {

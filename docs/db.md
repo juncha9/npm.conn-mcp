@@ -1,42 +1,42 @@
 # Database
 
-PostgreSQL queries, schema inspection and query plans, directly or through an SSH tunnel. Included in the single `conncp` package.
+PostgreSQL queries, schema inspection and query plans, directly or through an SSH tunnel. Included in the single `conn-mcp` package.
 
 ## Set up
 
 Follow [Install and set up](../README.md#install-and-set-up), then open Database from the main menu or run:
 
 ```sh
-npx -y conncp@latest db
+npx -y conn-mcp@latest db
 ```
 
-Use the main `conncp` menu for Register and Sync, with import inside Sync. Runtime contains installation, updates and migration. Connections are grouped into one `conncp_<kind>` entry in each AI service. This kind's screen manages its saved connections. See the shared [upgrade guide](../README.md#upgrading-from-03x-to-040), [how connections appear](../README.md#how-connections-appear-in-ai-services) and [catalog security](../README.md#catalog-security-and-recovery).
+Use the main `conn-mcp` menu for Register and Sync, with import inside Sync. Runtime contains installation, updates and migration. Connections are grouped into one `conn_<kind>` entry in each AI service. This kind's screen manages its saved connections. See the shared [upgrade guide](../README.md#upgrading-from-03x-to-040), [how connections appear](../README.md#how-connections-appear-in-ai-services) and [catalog security](../README.md#catalog-security-and-recovery).
 
-In 0.3.x and earlier this server was distributed as `conncp-db` with an `conncp-db` command. Version 0.4.0 uses `conncp` and the single `conncp` command.
+In 0.3.x and earlier this server was distributed as `conn-mcp-db` with an `conn-mcp-db` command. Version 0.4.0 uses `conn-mcp` and the single `conn-mcp` command.
 
 ## Add from the command line
 
 With 0.5.0 or later, after registering an AI service and installing the runtime, add a new database without the setup menu:
 
 ```sh
-conncp add db example_db --host db.example.com --database app --user app_user --password --readonly
+conn-mcp add db example_db --host db.example.com --database app --user app_user --password --readonly
 ```
 
-`--password` reads a hidden terminal prompt, or one line on stdin; never put its value in an argument. Other secret flags work the same way, in option order. The driver defaults to PostgreSQL. Writes are allowed unless `--readonly` is given; `--no-ddl` separately disables CREATE, ALTER and DROP. Run `conncp add db --help` for the allowed options. Use the setup menu for database URLs (`DB_URL`). Advanced settings such as timeouts and deny patterns are not exposed by `add`.
+`--password` reads a hidden terminal prompt, or one line on stdin; never put its value in an argument. Other secret flags work the same way, in option order. The driver defaults to PostgreSQL. Writes are allowed unless `--readonly` is given; `--no-ddl` separately disables CREATE, ALTER and DROP. Run `conn-mcp add db --help` for the allowed options. Use the setup menu for database URLs (`DB_URL`). Advanced settings such as timeouts and deny patterns are not exposed by `add`.
 
 The command accepts new names only and prints one JSON result. A saved connection can still report a failed startup check; read `saved`, `ok` and the exit code before reconnecting your AI client.
 
 ## Managed server entry
 
-Setup uses one grouped `conncp_db` entry per AI client session. Setup writes a direct Node launch like this:
+Setup uses one grouped `conn_db` entry per AI client session. Setup writes a direct Node launch like this:
 
 ```json
 {
   "mcpServers": {
-    "conncp_db": {
+    "conn_db": {
       "command": "node",
       "args": [
-        "/path/to/node_modules/conncp/lib/db.js",
+        "/path/to/node_modules/conn-mcp/lib/db.js",
         "--catalog"
       ]
     }
@@ -48,7 +48,7 @@ Replace the example path with the installed script shown by your runtime; [runti
 
 ## Minimum working configuration
 
-These examples show direct, single-connection startup from environment variables without `--catalog`. Setup always groups connections: enter the same values in setup, or use Register/Import to bring existing manual entries into the catalog and replace them with the grouped `conncp_db` entry. Install the runtime before using a manual entry, and replace paths and credentials with your own.
+These examples show direct, single-connection startup from environment variables without `--catalog`. Setup always groups connections: enter the same values in setup, or use Register/Import to bring existing manual entries into the catalog and replace them with the grouped `conn_db` entry. Install the runtime before using a manual entry, and replace paths and credentials with your own.
 
 For a direct PostgreSQL connection with password authentication, use this MCP client entry. Replace the host, database, user and password with an existing, reachable database and its credentials. This example uses port `5432` and requires the database to support TLS (the default `DB_SSL=require`).
 
@@ -57,7 +57,7 @@ For a direct PostgreSQL connection with password authentication, use this MCP cl
     "mcpServers": {
         "pg_main": {
             "command": "node",
-            "args": ["/path/to/node_modules/conncp/lib/db.js"],
+            "args": ["/path/to/node_modules/conn-mcp/lib/db.js"],
             "env": {
                 "DB_DRIVER": "postgres",
                 "DB_HOST": "db.example.com",
@@ -107,7 +107,7 @@ The database hostname is resolved on the SSH host. The tunnel uses an SSH channe
 With the same connection variables available in your shell, the direct check is:
 
 ```sh
-node "/path/to/node_modules/conncp/lib/db.js" --check
+node "/path/to/node_modules/conn-mcp/lib/db.js" --check
 ```
 
 It exits after the connection check; use the script path from your installed runtime.

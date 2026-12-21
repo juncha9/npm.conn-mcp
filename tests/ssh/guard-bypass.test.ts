@@ -304,7 +304,7 @@ describe("evasion: unguarded local paths", () => {
     });
 
     it("refuses the config file passed in at runtime", () => {
-        const verdict = inspectLocalPath("/etc/conncp/hosts.json", "write", ["/etc/conncp/hosts.json"]);
+        const verdict = inspectLocalPath("/etc/conn-mcp/hosts.json", "write", ["/etc/conn-mcp/hosts.json"]);
         expect(verdict.allowed).toBe(false);
         expect(verdict.reason).toContain("own configuration");
     });

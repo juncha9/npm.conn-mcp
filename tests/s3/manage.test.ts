@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { runTargetConfigCommand as runConfigCommand, maskEntry } from "@s3/modules/manage";
 import type { ConfigTarget, McpServerEntry } from "@s3/_types";
 
-const entry: McpServerEntry = { command: "npx", args: ["-y", "conncp-s3"], env: { S3_BUCKET: "my-bucket", S3_AUTH: "static", S3_ACCESS_KEY_ID: "sensitive-key", S3_SECRET_ACCESS_KEY: "sensitive-secret", S3_SESSION_TOKEN: "sensitive-token", CUSTOM: "keep" } };
+const entry: McpServerEntry = { command: "npx", args: ["-y", "conn-mcp-s3"], env: { S3_BUCKET: "my-bucket", S3_AUTH: "static", S3_ACCESS_KEY_ID: "sensitive-key", S3_SECRET_ACCESS_KEY: "sensitive-secret", S3_SESSION_TOKEN: "sensitive-token", CUSTOM: "keep" } };
 function target(id: ConfigTarget["id"], entries: Record<string, McpServerEntry> = {}) {
     const value: ConfigTarget = {
         id, label: id, location: "test fixture", detected: true,

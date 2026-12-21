@@ -24,17 +24,17 @@ type Screen = RegistrationPrompter & { close(): void };
 type Constructor = new(input: Readable, output: Writable) => Screen;
 const modes: Mode[] = ["tty", "no-color", "pipe", "legacy-windows"];
 const secret = "fixture-private-password";
-const captureDirectory = process.env.CONNCP_UI_CAPTURE_DIR;
+const captureDirectory = process.env.CONN_MCP_UI_CAPTURE_DIR;
 let directory: string;
 beforeEach(() => {
-    directory = fs.mkdtempSync(path.join(os.tmpdir(), "conncp-c2-screens-"));
+    directory = fs.mkdtempSync(path.join(os.tmpdir(), "conn-mcp-c2-screens-"));
     vi.spyOn(os, "homedir").mockReturnValue(directory);
-    vi.stubEnv("CONNCP_HOME", directory);
-    vi.stubEnv("CONNCP_MENU", undefined);
+    vi.stubEnv("CONN_MCP_HOME", directory);
+    vi.stubEnv("CONN_MCP_MENU", undefined);
 });
 afterEach(async () => {
     vi.restoreAllMocks(); vi.unstubAllEnvs(); vi.unstubAllGlobals();
-    await removeTempDirectory(directory, "conncp-c2-screens-");
+    await removeTempDirectory(directory, "conn-mcp-c2-screens-");
 });
 
 function env(mode: Mode): void {
@@ -83,7 +83,7 @@ function entry(kind: McpKind): McpServerEntry {
         wsl: { WSL_DISTRO: "FixtureLinux" },
         s3: { S3_BUCKET: "fixture-bucket", S3_REGION: "us-east-1" },
     };
-    return { command: "npx", args: ["-y", `conncp-${kind}`], env: { ...values[kind] } };
+    return { command: "npx", args: ["-y", `conn-mcp-${kind}`], env: { ...values[kind] } };
 }
 
 function fixture(counts: Partial<Record<McpKind, number>>, installed = false) {
@@ -96,7 +96,7 @@ function fixture(counts: Partial<Record<McpKind, number>>, installed = false) {
             removeEntry: vi.fn(name => { delete entries[name]; return { status: "written" as const, detail: "fixture" }; }),
         };
     });
-    const runtimeOptions: Registry["runtimeOptions"] = { find: kind => installed ? { command: process.execPath, args: [path.join(directory, `node_modules/conncp/lib/${kind}.js`)], version: PACKAGE_VERSION, linked: false } : null };
+    const runtimeOptions: Registry["runtimeOptions"] = { find: kind => installed ? { command: process.execPath, args: [path.join(directory, `node_modules/conn-mcp/lib/${kind}.js`)], version: PACKAGE_VERSION, linked: false } : null };
     const registry = new Registry(targets, path.join(directory, "registry.json"), runtimeOptions);
     const register = () => registry.register(["claude-code", "codex"], [], registry.planRegistration(["claude-code", "codex"]).imports);
     return { registry, targets, runtimeOptions, register };
@@ -128,8 +128,8 @@ describe("C2 description panels", () => {
                 const plain = record("register-review", mode, frame);
                 expect(plain).toMatch(/Services\s+Claude Code · Codex/);
                 expect(plain).toMatch(/Connections\s+10\s+\(Database 6 · SSH 4\)/);
-                expect(plain).toMatch(/Entries\s+conncp_db · conncp_ssh\s+in each service/);
-                expect(plain).toMatch(/Replaces\s+10 individual entries\s+with conncp_db · conncp_ssh/);
+                expect(plain).toMatch(/Entries\s+conn_db · conn_ssh\s+in each service/);
+                expect(plain).toMatch(/Replaces\s+10 individual entries\s+with conn_db · conn_ssh/);
                 expect(plain.split("\n").filter(line => line.startsWith("!"))).toHaveLength(1);
                 expect(plain).toContain("registry.json + registry.previous.json. Do not share, sync or commit.");
                 expect(plain).not.toContain("Services use one session entry");
@@ -157,7 +157,7 @@ describe("C2 description panels", () => {
 
     it("keeps result counts, retained services, warning and error meanings identical without colors", () => {
         const rows: SyncResult[] = [
-            { client: "claude-code", name: "conncp_ssh", kind: "ssh", status: "pending", waitingFor: "runtime", connections: ["host_1"], detail: "waiting" },
+            { client: "claude-code", name: "conn_ssh", kind: "ssh", status: "pending", waitingFor: "runtime", connections: ["host_1"], detail: "waiting" },
             { client: "claude-code", name: "host_1", kind: "ssh", status: "pending", waitingFor: "session", detail: "kept" },
             { client: "codex", name: "host_2", kind: "ssh", status: "error", detail: "Cannot write this service." },
             { client: "codex", name: "host_3", kind: "ssh", status: "synced", detail: "Applied" },
@@ -169,7 +169,7 @@ describe("C2 description panels", () => {
                 p.write(formatResults(rows, "Sync results", { connectionCount: 3, paint: p.paint }));
                 const plain = record("sync-results", mode, io.text());
                 expect(plain).toContain("Connections: 3"); expect(plain).toContain("1 updated"); expect(plain).toContain("1 failed");
-                expect(plain).toContain("Kept in Claude Code until conncp_ssh is applied: host_1");
+                expect(plain).toContain("Kept in Claude Code until conn_ssh is applied: host_1");
                 expect(plain).not.toContain("Kept in Codex");
                 if(baseline === undefined) baseline = plain; else expect(plain).toBe(baseline);
                 if(mode === "tty") { expect(io.text()).toContain("\u001b[32mupdated"); expect(io.text()).toContain("\u001b[31mfailed"); expect(io.text()).toContain("\u001b[33mWaiting for runtime"); }
@@ -190,7 +190,7 @@ describe("C2 description panels", () => {
                 const difference = p.frames.get("Which description should be used?")!;
                 const plain = record("sync-comparison", mode, difference);
                 expect(plain).toContain("Saved host"); expect(plain).toContain("Changed description");
-                expect(plain).toMatch(/Server\s+conncp_ssh/); expect(plain).toContain("old entry stays until this server is ready");
+                expect(plain).toMatch(/Server\s+conn_ssh/); expect(plain).toContain("old entry stays until this server is ready");
                 const pending = record("sync-imports", mode, p.frames.get("Review differences")!);
                 expect(pending).toMatch(/Not imported\s+1 connection\s+different settings/);
                 if(baseline === undefined) baseline = plain; else expect(plain).toBe(baseline);
@@ -214,8 +214,8 @@ describe.each(configs)("%s config description panel", (kind, Ctor, run) => {
                 await run({ input: io.input, output: io.output, targets: f.targets, registryPath: f.registry.file, runtimeOptions: f.runtimeOptions });
                 const plain = record(`${kind}-config`, mode, io.text());
                 expect(plain).toMatch(/Services\s+Claude Code · Codex/);
-                expect(plain).toContain(`conncp_${kind}`); expect(plain).toContain("npx -y conncp@latest");
-                expect(plain).not.toContain(`conncp-${kind}`);
+                expect(plain).toContain(`conn_${kind}`); expect(plain).toContain("npx -y conn-mcp@latest");
+                expect(plain).not.toContain(`conn-mcp-${kind}`);
                 expect(plain.split("\n").filter(line => line.startsWith("!"))).toHaveLength(1);
                 if(baseline === undefined) baseline = plain; else expect(plain).toBe(baseline);
             } finally { select.mockRestore(); }

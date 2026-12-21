@@ -118,7 +118,7 @@ function readDocument(): { theme: string; mcpServers: Record<string, McpServerEn
 
 function seedHost(name: string, env: Record<string, string>): void {
     const document = readDocument();
-    document.mcpServers[name] = { command: "npx", args: ["-y", "conncp-ssh"], env: env };
+    document.mcpServers[name] = { command: "npx", args: ["-y", "conn-mcp-ssh"], env: env };
     fs.writeFileSync(configPath, JSON.stringify(document, null, 2));
 }
 

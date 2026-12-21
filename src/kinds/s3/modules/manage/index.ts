@@ -137,7 +137,7 @@ export async function runTargetConfigCommand(options: ConfigCommandOptions): Pro
     } finally { prompter.close(); }
 }
 
-/** Kind-specific configuration over the shared conncp catalog. */
+/** Kind-specific configuration over the shared conn-mcp catalog. */
 export async function runConfigCommand(options: ConfigCommandOptions): Promise<void> {
     const management = new ManagedSession({ kind: "s3", version: SERVER_VERSION, targets: options.targets ?? listConfigTargets(), registryPath: options.registryPath, mode: options.mode, targetId: options.targetId, runtimeOptions: options.runtimeOptions });
     return runTargetConfigCommand({ ...options, targets: [management.target], targetId: undefined, management });

@@ -14,14 +14,14 @@ describe("registration value comparison", () => {
         const description = prefix + "이전 설명";
         const changed = prefix + "새 설명 (2026-10-11 이전 완료)";
         compareEntries(prompter, [
-            { label: "Saved in conncp", entry: { command: "npx", args: ["private-old-arg"], env: { DB_DESCRIPTION: description, DB_PASSWORD: "private-old-password" } } },
+            { label: "Saved in conn-mcp", entry: { command: "npx", args: ["private-old-arg"], env: { DB_DESCRIPTION: description, DB_PASSWORD: "private-old-password" } } },
             { label: "Currently in Codex", entry: { command: "npx", args: ["private-new-arg"], env: { DB_DESCRIPTION: changed, DB_PASSWORD: "private-new-password" } } },
         ]);
         const plain = text.replace(/\u001b\[[0-9;?]*[A-Za-z]/g, "");
         for(const line of plain.split("\n")) expect(displayWidth(line)).toBeLessThan(48);
         expect(plain.replace(/\n {4}/g, "")).toContain(description);
         expect(plain.replace(/\n {4}/g, "")).toContain(changed);
-        expect(plain).toContain("[1] Saved in conncp");
+        expect(plain).toContain("[1] Saved in conn-mcp");
         expect(plain).toContain("[2] Currently in Codex");
         expect(plain).toContain("Description");
         expect(plain).toContain("(hidden)");

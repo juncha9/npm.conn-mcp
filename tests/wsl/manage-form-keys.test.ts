@@ -14,7 +14,7 @@ function openForm(existing?: HostSetupAnswers) {
     const terminal = formTerminal();
     const prompter = new Prompter(terminal.input, terminal.output);
     const result = runHostForm(prompter, terminal.output, {
-        existing: existing, takenNames: [], destination: "the conncp catalog",
+        existing: existing, takenNames: [], destination: "the conn-mcp catalog",
         distros: [{ name: "Ubuntu", isDefault: true, state: "Running", wslVersion: 2 }],
     });
     return { ...terminal, result };

@@ -1,6 +1,6 @@
 # Development
 
-This repository builds the setup CLI and the Database, SSH, WSL and S3 MCP servers as one `conncp` package. Start with [README.md](README.md) for installation, runtime layout and catalog security.
+This repository builds the setup CLI and the Database, SSH, WSL and S3 MCP servers as one `conn-mcp` package. Start with [README.md](README.md) for installation, runtime layout and catalog security.
 
 ## Commands
 
@@ -46,11 +46,11 @@ docs/
   db.md  ssh.md  wsl.md  s3.md  user guides
   db/  ssh/  wsl/  s3/         implementation notes
 lib/
-  cli.js                       conncp
+  cli.js                       conn-mcp
   db.js  ssh.js  wsl.js  s3.js  server, config and --check entries
 ```
 
-The only npm `bin` is `conncp`. Server entries are direct Node paths to `lib/<kind>.js`; they are not additional npm commands. The package has no public library exports.
+The only npm `bin` is `conn-mcp`. Server entries are direct Node paths to `lib/<kind>.js`; they are not additional npm commands. The package has no public library exports.
 
 `tsup.config.ts` builds independent ESM entries with splitting disabled. Each kind loads its own code and drivers, so importing another kind's server or SDK at the shared entry would change startup and memory behavior. The build injects `__PACKAGE_VERSION__` from the root package manifest into all entries.
 
@@ -60,7 +60,7 @@ TypeScript aliases are `@/` for shared source and `@db/`, `@ssh/`, `@wsl/`, `@s3
 
 - Registration, Sync and import have one shared implementation. Do not restore per-kind copies or add a dependency on a separate setup package.
 - Main-menu shared actions stay outside kind-specific connection lists. Saving a connection still performs reconciliation and startup checks through the shared registry adapter.
-- `src/modules/registration/runtime.ts` discovers one dedicated `conncp` installation and its `lib/<kind>.js` entries. Runtime installation and updates operate on this package once for all kinds.
+- `src/modules/registration/runtime.ts` discovers one dedicated `conn-mcp` installation and its `lib/<kind>.js` entries. Runtime installation and updates operate on this package once for all kinds.
 - `src/modules/launcher/npm.ts` opens a kind's installed `config` entry. If installation fails and the user approves, it can open the kind's bundled setup from this package; it does not run a separate `npm exec` setup fallback.
 - Shared prompt errors come from `src/modules/prompt-errors.ts`. Kind prompters retain their own rendering/editing code but must throw those shared classes so Esc and closed input cross screen boundaries correctly.
 

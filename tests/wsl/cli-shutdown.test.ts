@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 // When the MCP client dies, every pipe the server holds dies with it. The server sees stdin end
 // and starts shutting down — and its first log line goes to a stderr nobody reads any more.
-// Measured on 2026-10-13 in conncp-db with Claude Code's `cmd /c` launch on Windows: that write
+// Measured on 2026-10-13 in conn-mcp-db with Claude Code's `cmd /c` launch on Windows: that write
 // failed with EPIPE, the failure was logged, which failed again, and the loop starved the event
 // loop. The server stayed behind at 100% CPU and never reached process.exit. Started directly (no
 // cmd hop) the exit won the race, so the client below launches the server the way Claude Code does.

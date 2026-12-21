@@ -24,7 +24,7 @@ afterEach(() => {
 function openForm() {
     const terminal = formTerminal();
     const prompter = new Prompter(terminal.input, terminal.output);
-    const result = runDbForm(prompter, terminal.output, { title: "New database", takenNames: [], destination: "the conncp catalog" });
+    const result = runDbForm(prompter, terminal.output, { title: "New database", takenNames: [], destination: "the conn-mcp catalog" });
     return { ...terminal, result };
 }
 

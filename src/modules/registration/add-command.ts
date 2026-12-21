@@ -7,7 +7,7 @@ import { listConfigTargets } from "./targets";
 import type { ConfigTarget, McpKind } from "./types";
 
 /**
- * One option of `conncp add <kind>`. The list is an allow-list: a setting without a field
+ * One option of `conn-mcp add <kind>`. The list is an allow-list: a setting without a field
  * cannot be written from the command line, so a kind leaves out what runs local commands.
  */
 export interface AddField {
@@ -39,9 +39,9 @@ function usage(kind: McpKind, fields: AddField[]): string {
     ]);
     const width = Math.max(...rows.map(([option]) => option.length));
     return [
-        `Usage: conncp add ${kind} <name> [options]`,
+        `Usage: conn-mcp add ${kind} <name> [options]`,
         "",
-        "Saves a new connection in the conncp catalog and applies it to every registered AI service.",
+        "Saves a new connection in the conn-mcp catalog and applies it to every registered AI service.",
         "Prints one JSON object on stdout; exits 0 only when every step succeeded.",
         "An existing name is refused. Edit or remove connections, and set anything not listed here, in the setup menu.",
         "",
@@ -54,7 +54,7 @@ function usage(kind: McpKind, fields: AddField[]): string {
 /** Errors repeat only options from the list, never what was typed: a mistyped command can hold a password, even one starting with --. */
 function parseOptions(argv: string[], fields: AddField[]) {
     const name = argv[0];
-    if(name == null || name.startsWith("-")) throw new AddError("Give the connection name first: conncp add <kind> <name> [options].");
+    if(name == null || name.startsWith("-")) throw new AddError("Give the connection name first: conn-mcp add <kind> <name> [options].");
     const env: Record<string, string> = {};
     const secrets: AddField[] = [];
     const seen = new Set<string>();
@@ -109,7 +109,7 @@ export async function runAddCommand(options: {
     const hide = (text: string) => typed.reduce((safe, secret) => safe.split(secret).join("(hidden)"), text);
     let saved = false;
     const fail = async (message: string): Promise<number> => {
-        const next = saved ? { next: "Run conncp sync to finish, then reconnect your AI clients. Adding the same name again will be refused." } : {};
+        const next = saved ? { next: "Run conn-mcp sync to finish, then reconnect your AI clients. Adding the same name again will be refused." } : {};
         await print(JSON.stringify({ ok: false, saved, kind, error: hide(message), ...next }, null, 2));
         return 1;
     };
@@ -122,8 +122,8 @@ export async function runAddCommand(options: {
         const registry = new Registry(options.targets ?? listConfigTargets(), options.registryPath, options.runtimeOptions);
         // Everything that can refuse the command runs before anyone is asked for a password.
         const state = registry.read();
-        if(!state.clients.length) throw new AddError("No AI service is registered: run conncp register first.");
-        if(!registry.globalRuntime(kind)) throw new AddError(`Install the conncp runtime first: ${runtimeInstallCommand()}`);
+        if(!state.clients.length) throw new AddError("No AI service is registered: run conn-mcp register first.");
+        if(!registry.globalRuntime(kind)) throw new AddError(`Install the conn-mcp runtime first: ${runtimeInstallCommand()}`);
         // Refuse before asking for a secret; Registry.add checks again under the lock, which is what guarantees it.
         if(Object.hasOwn(state.connections, name)) throw new AddError(nameInUse(name));
         // The kind's first connection adds a service entry, which clients load only when they start.
@@ -152,12 +152,12 @@ export async function runAddCommand(options: {
             tool_prefix: `${name}__`,
             services: rows.map(row => ({ service: row.client, entry: row.name, status: row.status, ...(row.status === "synced" ? {} : { detail: hide(row.detail) }) })),
             startup,
-            next: ok ? (firstOfKind ? `Reconnect your AI clients to load this connection: it is the first one of its kind, so each service has a new ${sessionName(kind)} entry.` : "Open AI sessions pick up this connection without a reconnect.") : "The connection is saved, but not every step finished. Run conncp sync and read the messages above before reconnecting.",
+            next: ok ? (firstOfKind ? `Reconnect your AI clients to load this connection: it is the first one of its kind, so each service has a new ${sessionName(kind)} entry.` : "Open AI sessions pick up this connection without a reconnect.") : "The connection is saved, but not every step finished. Run conn-mcp sync and read the messages above before reconnecting.",
         }, null, 2));
         return ok ? 0 : 1;
     } catch(error) {
         if(error instanceof AddError || error instanceof RegistryError) return fail(error.message);
         if(error instanceof PromptClosedError || error instanceof PromptBackError) return fail("A secret was not provided, so nothing was saved. Run this command in a terminal to type it, or pipe one line per secret on stdin, in the order the options are given.");
-        return fail(`The command failed ${saved ? "after saving" : "before saving"}; its error is not shown because it may hold settings. Open the setup menu (conncp) to check this connection.`);
+        return fail(`The command failed ${saved ? "after saving" : "before saving"}; its error is not shown because it may hold settings. Open the setup menu (conn-mcp) to check this connection.`);
     } finally { prompter.close(); }
 }

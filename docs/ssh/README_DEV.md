@@ -8,14 +8,14 @@ The DB registration directory is the baseline. Run `node scripts/sync-registrati
 
 Release in this order:
 
-1. Publish `conncp-ssh` with conncp registry protection first, after its tests, build, package inspection, reviewed commit and release gate pass.
-2. Raise `conncp-wsl`'s SSH dependency minimum to that published protected release, remove ranges permitting SSH 0.1.9, and refresh its lockfile and local dependency. WSL's release gate calls the installed SSH guard against `.conncp` reads and writes; the current SSH 0.1.9 must fail, regardless of the WSL version.
+1. Publish `conn-mcp-ssh` with conn-mcp registry protection first, after its tests, build, package inspection, reviewed commit and release gate pass.
+2. Raise `conn-mcp-wsl`'s SSH dependency minimum to that published protected release, remove ranges permitting SSH 0.1.9, and refresh its lockfile and local dependency. WSL's release gate calls the installed SSH guard against `.connmcp` reads and writes; the current SSH 0.1.9 must fail, regardless of the WSL version.
 3. Validate and publish WSL, then the DB and S3 servers. Align each manifest, lockfile and `SERVER_VERSION`, synchronize registration, and commit reviewed release changes before running the gate.
-4. Publish the optional `conncp` launcher last, once every child can be installed from npm.
+4. Publish the optional `conn-mcp` launcher last, once every child can be installed from npm.
 
 The guard never commits, installs dependencies or publishes. `npm pack --dry-run` inspects contents without invoking this publish-only gate.
 
-Working on `conncp-ssh` itself. For installing and configuring it, see [README.md](README.md).
+Working on `conn-mcp-ssh` itself. For installing and configuring it, see [README.md](README.md).
 
 ## 🧑‍💻 Commands
 
@@ -30,7 +30,7 @@ npm run test:coverage
 node lib/cli.js --check # connect to the configured host and report
 ```
 
-Node 18+. The build emits both module formats plus declarations; `lib/cli.js` keeps its shebang and is the `conncp-ssh` bin.
+Node 18+. The build emits both module formats plus declarations; `lib/cli.js` keeps its shebang and is the `conn-mcp-ssh` bin.
 
 ## 🗂️ Layout
 
@@ -119,7 +119,7 @@ When the MCP client dies, every pipe the server holds dies with it. stdin's EOF 
 the first log line of that shutdown goes to a stderr nobody reads: on Windows the write fails
 asynchronously with EPIPE as an `'error'` event on `process.stderr`. The logger owns one listener for
 that event and drops every later line (`stderrBroken`), so the failure is never logged — logging it
-was the loop that kept `conncp-db` 0.1.1 behind at 100% CPU, measured 2026-10-13 under Claude
+was the loop that kept `conn-mcp-db` 0.1.1 behind at 100% CPU, measured 2026-10-13 under Claude
 Code's `cmd /c` launch. Here the exit used to win the race because `shutdown()` is synchronous; the
 guard removes the race, the `uncaughtException` handler keeps one session's stray error from ending the
 client's whole tool set, and `SHUTDOWN_DEADLINE_MS` (5 s) exits regardless of what the transport or a
@@ -165,7 +165,7 @@ When fixing a bug found by review, add its reproduction to `guard-bypass.test.ts
 The server is exported, so it can run over a different transport — an HTTP host, or an in-memory pair for tests:
 
 ```typescript
-import { createSshMcpServer } from "conncp-ssh";
+import { createSshMcpServer } from "conn-mcp-ssh";
 
 // the host comes from the SSH_* variables in this process's environment
 const instance = createSshMcpServer();
@@ -212,18 +212,18 @@ The local `src/modules/registration` copy is bundled into this package. It needs
 
 ## Link the development runtime
 
-The server installation is independent of the active Node version: `<CONNCP_HOME or ~/.conncp>/runtime`. After building the checkout, use npm's global layout with this explicit prefix; a plain `npm link` in the default Node prefix is not discovered as the managed runtime.
+The server installation is independent of the active Node version: `<CONN_MCP_HOME or ~/.connmcp>/runtime`. After building the checkout, use npm's global layout with this explicit prefix; a plain `npm link` in the default Node prefix is not discovered as the managed runtime.
 
 From this checkout in PowerShell:
 
 ```powershell
 npm run build
-$connRuntime = if ($env:CONNCP_HOME) { Join-Path $env:CONNCP_HOME "runtime" } else { Join-Path $env:USERPROFILE ".conncp/runtime" }
+$connRuntime = if ($env:CONN_MCP_HOME) { Join-Path $env:CONN_MCP_HOME "runtime" } else { Join-Path $env:USERPROFILE ".connmcp/runtime" }
 npm install --global --prefix $connRuntime .
 node lib/cli.js config
 ```
 
-For macOS/Linux, use `npm install --global --prefix "${CONNCP_HOME:-$HOME/.conncp}/runtime" "$PWD"` after building (supported by this package). The package is linked into the prefix without moving the source checkout. Runtime shows **linked development checkout**, hides Update and skips version-update prompts. Rebuild the source to change the running code, then reconnect AI clients. Use Runtime > Use for existing connections to migrate older npm/npx launch paths.
+For macOS/Linux, use `npm install --global --prefix "${CONN_MCP_HOME:-$HOME/.conn-mcp}/runtime" "$PWD"` after building (supported by this package). The package is linked into the prefix without moving the source checkout. Runtime shows **linked development checkout**, hides Update and skips version-update prompts. Rebuild the source to change the running code, then reconnect AI clients. Use Runtime > Use for existing connections to migrate older npm/npx launch paths.
 
 ## Session-server compatibility
 

@@ -12,7 +12,7 @@ import type { ConfigTarget, McpKind, McpServerEntry } from "@/modules/registrati
 let directory: string;
 beforeEach(() => {
     directory = fs.mkdtempSync(path.join(os.tmpdir(), "conn-catalog-security-"));
-    vi.stubEnv("CONNCP_HOME", path.join(directory, "catalog"));
+    vi.stubEnv("CONN_MCP_HOME", path.join(directory, "catalog"));
 });
 afterEach(async () => {
     vi.restoreAllMocks();
@@ -32,7 +32,7 @@ function fixture({ legacy = true } = {}) {
         writeEntry: (name, entry) => { fs.writeFileSync(file, JSON.stringify({ ...read(), [name]: entry })); return { status: "written", detail: file }; },
         removeEntry: (name) => { const entries = read(); delete entries[name]; fs.writeFileSync(file, JSON.stringify(entries)); return { status: "written", detail: file }; },
     };
-    return { registry: new Registry([target], undefined, { find: kind => ({ command: process.execPath, args: [path.join(directory, "runtime/node_modules/conncp", "lib", `${kind}.js`)], version: "1.0.0", linked: false }) }), target };
+    return { registry: new Registry([target], undefined, { find: kind => ({ command: process.execPath, args: [path.join(directory, "runtime/node_modules/conn-mcp", "lib", `${kind}.js`)], version: "1.0.0", linked: false }) }), target };
 }
 async function screen(lines: string[], action: (prompter: Prompter) => Promise<unknown>) {
     const input = new PassThrough(), output = new PassThrough();
@@ -42,7 +42,7 @@ async function screen(lines: string[], action: (prompter: Prompter) => Promise<u
     try { await action(prompter); } finally { prompter.close(); }
     return text;
 }
-const entry = (kind: McpKind, env: Record<string, string>): McpServerEntry => ({ command: "npx", args: ["-y", `conncp-${kind}`], env });
+const entry = (kind: McpKind, env: Record<string, string>): McpServerEntry => ({ command: "npx", args: ["-y", `conn-mcp-${kind}`], env });
 
 describe("catalog security documentation evidence", () => {
     it("stores complete credential values in plaintext, matching the client, while SSH keys remain paths", () => {
@@ -78,8 +78,8 @@ describe("catalog security documentation evidence", () => {
             expect(fs.statSync(registry.file).mode & 0o777).toBe(0o600);
             expect(fs.statSync(path.dirname(registry.file)).mode & 0o777).toBe(0o700);
         }
-        vi.stubEnv("CONNCP_HOME", "");
-        expect(defaultRegistryPath()).toBe(path.join(os.homedir(), ".conncp", "registry.json"));
+        vi.stubEnv("CONN_MCP_HOME", "");
+        expect(defaultRegistryPath()).toBe(path.join(os.homedir(), ".connmcp", "registry.json"));
     });
 
     it("shows the privacy notice once across repeated Apply reviews in plain piped input", async () => {
@@ -131,8 +131,8 @@ describe("catalog security documentation evidence", () => {
         const text = await screen(["2", "y", "back"], prompter => importMenu(prompter, restored));
         expect(text).toContain("Import complete");
         expect(restored.read().connections.fixture.entry).toEqual(original);
-        expect(Object.keys(target.readEntries())).toEqual(["conncp_db"]);
-        expect(target.readEntries().conncp_db.env).toEqual({ CONNCP_HOME: path.dirname(restored.file) });
+        expect(Object.keys(target.readEntries())).toEqual(["conn_db"]);
+        expect(target.readEntries().conn_db.env).toEqual({ CONN_MCP_HOME: path.dirname(restored.file) });
         expect(fs.readFileSync(target.location, "utf8")).not.toContain("fixture-password");
         expect(text).not.toContain("fixture-password");
     });

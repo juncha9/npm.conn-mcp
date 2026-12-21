@@ -1,8 +1,8 @@
 export const MCP_PACKAGES = {
-    db: { label: "Database", command: "conncp-db", setupCommand: "config" },
-    ssh: { label: "SSH", command: "conncp-ssh", setupCommand: "config" },
-    wsl: { label: "WSL", command: "conncp-wsl", setupCommand: "config" },
-    s3: { label: "S3", command: "conncp-s3", setupCommand: "config" },
+    db: { label: "Database", command: "conn-mcp-db", setupCommand: "config" },
+    ssh: { label: "SSH", command: "conn-mcp-ssh", setupCommand: "config" },
+    wsl: { label: "WSL", command: "conn-mcp-wsl", setupCommand: "config" },
+    s3: { label: "S3", command: "conn-mcp-s3", setupCommand: "config" },
 } as const;
 
 export const CLIENT_LABELS = {

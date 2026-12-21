@@ -22,14 +22,14 @@ import { removeTempDirectory } from "../support/remove-temp-directory";
 
 let directory: string;
 beforeEach(() => {
-    directory = fs.mkdtempSync(path.join(os.tmpdir(), "conncp-cli-add-"));
+    directory = fs.mkdtempSync(path.join(os.tmpdir(), "conn-mcp-cli-add-"));
     vi.spyOn(os, "homedir").mockReturnValue(directory);
-    vi.stubEnv("CONNCP_HOME", directory);
+    vi.stubEnv("CONN_MCP_HOME", directory);
     for(const kind of ["DB", "SSH", "WSL"]) vi.stubEnv(`${kind}_MCP_LOG_LEVEL`, "silent");
 });
 afterEach(async () => {
     vi.restoreAllMocks(); vi.unstubAllEnvs();
-    await removeTempDirectory(directory, "conncp-cli-add-");
+    await removeTempDirectory(directory, "conn-mcp-cli-add-");
 });
 
 const kinds = {
@@ -42,7 +42,7 @@ function fixture(clients: ("cursor" | "codex")[] = ["cursor", "codex"]) {
     const targets = clients.map(id => createJsonFileTarget({ id, label: id, filePath: path.join(directory, `${id}.json`) }));
     const file = path.join(directory, "registry.json");
     const options: Registry["runtimeOptions"] = {
-        find: kind => ({ command: process.execPath, args: [path.join(directory, `node_modules/conncp/lib/${kind}.js`)], version: PACKAGE_VERSION, linked: false }),
+        find: kind => ({ command: process.execPath, args: [path.join(directory, `node_modules/conn-mcp/lib/${kind}.js`)], version: PACKAGE_VERSION, linked: false }),
         check: vi.fn(async (): Promise<StartupResult> => ({ ok: true, exitCode: 0, stderr: [], server: "fixture", version: PACKAGE_VERSION, tools: 1,
             toolNames: Object.entries(registry.read().connections).filter(([, connection]) => connection.entry).map(([name]) => `${name}__fixture`) })),
     };
@@ -70,7 +70,7 @@ describe("non-interactive add", () => {
         const f = fixture();
         const first = await run(f, ["first", ...kinds.s3.args], "s3");
         expect(first.json.next).toContain("Reconnect your AI clients");
-        expect(first.json.next).toContain("conncp_s3");
+        expect(first.json.next).toContain("conn_s3");
         const second = await run(f, ["second", ...kinds.s3.args], "s3");
         expect(second.json.next).toBe("Open AI sessions pick up this connection without a reconnect.");
     });
@@ -78,12 +78,12 @@ describe("non-interactive add", () => {
         const f = fixture();
         const result = await run(f, ["example", ...kinds.ssh.args, "--password"], "ssh", "fixture-password\n");
         expect(result.code).toBe(0);
-        expect(result.json).toMatchObject({ ok: true, saved: true, kind: "ssh", name: "example", readonly: false, server: "conncp_ssh", tool_prefix: "example__", startup: true,
-            services: [{ service: "cursor", entry: "conncp_ssh", status: "synced" }, { service: "codex", entry: "conncp_ssh", status: "synced" }] });
+        expect(result.json).toMatchObject({ ok: true, saved: true, kind: "ssh", name: "example", readonly: false, server: "conn_ssh", tool_prefix: "example__", startup: true,
+            services: [{ service: "cursor", entry: "conn_ssh", status: "synced" }, { service: "codex", entry: "conn_ssh", status: "synced" }] });
         expect(loadSshProfile(f.registry.read().connections.example.entry!.env)?.policy.readonly).toBe(false);
         expect(f.registry.read().connections.example.entry!.env.SSH_PASSWORD).toBe("fixture-password");
         for(const target of f.targets) {
-            expect(target.readEntries().conncp_ssh.env).toEqual({ CONNCP_HOME: directory });
+            expect(target.readEntries().conn_ssh.env).toEqual({ CONN_MCP_HOME: directory });
             expect(fs.readFileSync(target.location, "utf8")).not.toContain("fixture-password");
         }
         expect(result.stdout + result.stderr).not.toContain("fixture-password");
@@ -133,7 +133,7 @@ describe("non-interactive add", () => {
         expect(catalogSaves).toBe(2);
         expect(result.code).toBe(1);
         expect(result.json).toMatchObject({ ok: false, saved: true, kind: "ssh" });
-        expect(result.json.next).toContain("conncp sync");
+        expect(result.json.next).toContain("conn-mcp sync");
         expect(result.stdout + result.stderr).not.toContain("fixture-password");
         expect(f.registry.read().connections.example.entry!.env.SSH_PASSWORD).toBe("fixture-password");
     });
@@ -299,12 +299,12 @@ describe("non-interactive add", () => {
     it("reports an AI service conflict as unsuccessful and preserves the external entry", async () => {
         const f = fixture();
         const external = { command: "another-server", args: [], env: { KEEP: "unchanged" } };
-        f.targets[0].writeEntry("conncp_ssh", external);
+        f.targets[0].writeEntry("conn_ssh", external);
         const result = await run(f, ["example", ...kinds.ssh.args]);
         expect(result.code).toBe(1);
         expect(result.json).toMatchObject({ ok: false, saved: true });
         expect(result.json.services).toContainEqual(expect.objectContaining({ service: "cursor", status: "conflict" }));
-        expect(f.targets[0].readEntries().conncp_ssh).toEqual(external);
+        expect(f.targets[0].readEntries().conn_ssh).toEqual(external);
     });
 
     it("reads multiple stdin secrets in option order rather than field-table order", async () => {

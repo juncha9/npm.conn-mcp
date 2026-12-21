@@ -15,12 +15,12 @@ let directory: string;
 let file: string;
 const cleanups: Array<() => Promise<unknown>> = [];
 beforeEach(() => {
-    directory = fs.mkdtempSync(path.join(os.tmpdir(), "conncp-reload-"));
+    directory = fs.mkdtempSync(path.join(os.tmpdir(), "conn-mcp-reload-"));
     file = path.join(directory, "registry.json");
 });
 afterEach(async () => {
     for(const close of cleanups.splice(0).reverse()) await close();
-    expect(path.basename(directory)).toMatch(/^conncp-reload-/);
+    expect(path.basename(directory)).toMatch(/^conn-mcp-reload-/);
     fs.rmSync(directory, { recursive: true, force: true });
 });
 

@@ -7,7 +7,7 @@ const guard = await import(new URL("../../scripts/release-guard.mjs", import.met
 let root: string;
 beforeEach(() => {
     root = fs.mkdtempSync(path.join(os.tmpdir(), "conn-release-test-"));
-    fs.writeFileSync(path.join(root, "package.json"), JSON.stringify({ name: "conncp", version: "0.4.0" }));
+    fs.writeFileSync(path.join(root, "package.json"), JSON.stringify({ name: "conn-mcp", version: "0.4.0" }));
 });
 afterEach(() => {
     expect(path.dirname(root)).toBe(path.resolve(os.tmpdir()));
@@ -83,13 +83,13 @@ describe("fresh registry metadata", () => {
     it("uses package dist-tags and removes its fresh cache", async () => {
         let cache = "";
         const execute = vi.fn(async (_command: string, args: string[]) => {
-            expect(args.slice(1, 4)).toEqual(["view", "conncp", "dist-tags"]);
+            expect(args.slice(1, 4)).toEqual(["view", "conn-mcp", "dist-tags"]);
             expect(args).toContain("--offline=false");
             cache = args[args.indexOf("--cache") + 1];
             expect(fs.readdirSync(cache)).toEqual([]);
             return { stdout: '{"latest":"0.3.2","beta":"0.4.0-beta.1"}' };
         });
-        expect(await guard.publishedLatest(root, "conncp", execute)).toBe("0.3.2");
+        expect(await guard.publishedLatest(root, "conn-mcp", execute)).toBe("0.3.2");
         expect(fs.existsSync(cache)).toBe(false);
     });
     it("blocks missing packages, missing latest tags and failed authentication", async () => {

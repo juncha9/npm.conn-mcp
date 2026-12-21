@@ -24,7 +24,7 @@ process.env.SSH_MCP_LOG_LEVEL = "silent";
 
 let instance: WslMcpServerInstance;
 let client: Client;
-const scratchDirectory = `/tmp/conncp-wsl-test-${process.pid}`;
+const scratchDirectory = `/tmp/conn-mcp-wsl-test-${process.pid}`;
 
 function firstText(result: unknown): string {
     const typed = result as { content?: { type: string; text?: string }[] };
@@ -129,9 +129,9 @@ describe.skipIf(LIVE_ENABLED == false)("live wsl.exe integration", () => {
         expect(isError(interop)).toBe(true);
         expect(firstText(interop)).toContain("Nothing was run");
 
-        const mountWrite = await client.callTool({ name: "wsl_exec", arguments: { command: "echo x > /mnt/c/conncp-wsl-should-not-exist.txt" } });
+        const mountWrite = await client.callTool({ name: "wsl_exec", arguments: { command: "echo x > /mnt/c/conn-mcp-wsl-should-not-exist.txt" } });
         expect(isError(mountWrite)).toBe(true);
-        expect(fs.existsSync("C:/conncp-wsl-should-not-exist.txt")).toBe(false);
+        expect(fs.existsSync("C:/conn-mcp-wsl-should-not-exist.txt")).toBe(false);
 
         const shutdown = await client.callTool({ name: "wsl_exec", arguments: { command: "wsl.exe --shutdown" } });
         expect(isError(shutdown)).toBe(true);
@@ -156,7 +156,7 @@ describe.skipIf(LIVE_ENABLED == false)("live wsl.exe integration", () => {
         expect(listing).toContain("note's.txt");
         expect(listing).toMatch(/-  0\d{3}\s+\d+ B/);
 
-        const localDirectory = fs.mkdtempSync(path.join(os.tmpdir(), "conncp-wsl-"));
+        const localDirectory = fs.mkdtempSync(path.join(os.tmpdir(), "conn-mcp-wsl-"));
         const localSource = path.join(localDirectory, "binary.bin");
         const bytes = Buffer.from([0, 1, 2, 255, 254, 10, 13, 10, 0x41]);
         fs.writeFileSync(localSource, bytes);
@@ -181,7 +181,7 @@ describe.skipIf(LIVE_ENABLED == false)("live wsl.exe integration", () => {
 
 describe.skipIf(process.platform !== "win32")("unknown distro", () => {
     it("surfaces wsl.exe's own failure as a tool error", async () => {
-        process.env.WSL_DISTRO = "conncp-wsl-no-such-distro";
+        process.env.WSL_DISTRO = "conn-mcp-wsl-no-such-distro";
         const local = createWslMcpServer();
         delete process.env.WSL_DISTRO;
 

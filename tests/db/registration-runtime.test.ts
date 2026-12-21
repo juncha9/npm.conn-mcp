@@ -8,24 +8,24 @@ import { Registry, entryKind } from "@/modules/registration/registry";
 import { findGlobalRuntime, installGlobalRuntime, standardLaunch, runtimePrefix, runtimeRoot, runtimeIsOlder, npmCli } from "@/modules/registration/runtime";
 import type { GlobalRuntime } from "@/modules/registration/runtime";
 import { prepareRuntime, runtimeMenu } from "@/modules/registration/runtime-menu";
-// Runtime screens open from the conncp menu, which draws them with the shared prompter.
+// Runtime screens open from the conn-mcp menu, which draws them with the shared prompter.
 import { Prompter } from "@/modules/registration/prompter";
 import { createJsonFileTarget } from "@db/modules/manage/targets/json-file";
 
 let directory: string;
-beforeEach(() => { directory = fs.mkdtempSync(path.join(os.tmpdir(), "conn runtime ")); vi.stubEnv("CONNCP_HOME", directory); fs.writeFileSync(path.join(directory, "registry.json"), JSON.stringify({ version: 1, clients: [], connections: {} })); });
+beforeEach(() => { directory = fs.mkdtempSync(path.join(os.tmpdir(), "conn runtime ")); vi.stubEnv("CONN_MCP_HOME", directory); fs.writeFileSync(path.join(directory, "registry.json"), JSON.stringify({ version: 1, clients: [], connections: {} })); });
 afterEach(async () => {
     vi.unstubAllGlobals();
     vi.unstubAllEnvs();
     vi.restoreAllMocks();
     await removeTempDirectory(directory, "conn runtime ");
 }, 15_000);
-const legacy = () => ({ command: "cmd", args: ["/c", "npx", "-y", "conncp-db@0.2.1"], env: { DB_HOST: "db.local", DB_PASSWORD: "test-secret", CUSTOM: "keep" } });
+const legacy = () => ({ command: "cmd", args: ["/c", "npx", "-y", "conn-mcp-db@0.2.1"], env: { DB_HOST: "db.local", DB_PASSWORD: "test-secret", CUSTOM: "keep" } });
 function fixture() {
     const root = path.join(directory, "node_modules");
-    const folder = path.join(root, "conncp");
+    const folder = path.join(root, "conn-mcp");
     fs.mkdirSync(path.join(folder, "lib"), { recursive: true });
-    fs.writeFileSync(path.join(folder, "package.json"), JSON.stringify({ name: "conncp", version: "1.2.3", bin: { "conncp": "lib/cli.js", "conncp-db": "lib/db.js" } }));
+    fs.writeFileSync(path.join(folder, "package.json"), JSON.stringify({ name: "conn-mcp", version: "1.2.3", bin: { "conn-mcp": "lib/cli.js", "conn-mcp-db": "lib/db.js" } }));
     fs.writeFileSync(path.join(folder, "lib", "db.js"), "process.stdin.resume();");
     const targets = ["cursor", "claude-desktop"].map((id) => createJsonFileTarget({ id: id as "cursor" | "claude-desktop", label: id, filePath: path.join(directory, id + ".json") }));
     const runtime = findGlobalRuntime("db", root)!;
@@ -48,7 +48,7 @@ describe("globally installed direct runtime", () => {
         expect(entryKind({ ...runtime, env: {} })).toBe("db");
         // One package: a kind whose entry file is missing is not installed.
         expect(findGlobalRuntime("ssh", root)).toBeNull();
-        expect(entryKind({ command: process.execPath, args: [path.join(root, "conncp", "lib", "db.js")], env: {} })).toBe("db");
+        expect(entryKind({ command: process.execPath, args: [path.join(root, "conn-mcp", "lib", "db.js")], env: {} })).toBe("db");
         fs.unlinkSync(runtime.args[0]);
         expect(findGlobalRuntime("db", root)).toBeNull();
         expect(entryKind({ ...runtime, env: {} })).toBe("db");
@@ -59,19 +59,19 @@ describe("globally installed direct runtime", () => {
         fs.writeFileSync(registry.file, JSON.stringify({ version: 2, defaultMode: "catalog", clients: [], connections: {}, sessions: {} }));
         registry.register(["cursor", "claude-desktop"]);
         // Not a 0.3 launch, so no migration is pending and only the moved Node matters.
-        registry.write("db", "first", { command: "conncp-db", args: [], env: legacy().env });
-        expect(targets[0].readEntries().conncp_db.command).toBe(runtime.command);
+        registry.write("db", "first", { command: "conn-mcp-db", args: [], env: legacy().env });
+        expect(targets[0].readEntries().conn_db.command).toBe(runtime.command);
         expect(await screen(["b"], (prompter) => runtimeMenu(prompter, registry))).not.toContain("Update launch commands");
-        // Node moved: the saved conncp_db entry still names the old executable.
+        // Node moved: the saved conn_db entry still names the old executable.
         const moved = { ...runtime, command: path.join(directory, "new-node", "node.exe") };
         registry.runtimeOptions.find = () => moved;
         registry.runtimeOptions.check = vi.fn(async () => ({ ok: true, server: "fixture", version: "1.2.3", tools: 2, toolNames: ["first__db_query", "db_catalog_status"], exitCode: 0, stderr: [] }));
         const text = await screen(["relaunch", "y", "b"], (prompter) => runtimeMenu(prompter, registry));
-        expect(text).toContain("Update launch commands  conncp_db  out of date");
+        expect(text).toContain("Update launch commands  conn_db  out of date");
         expect(text).toContain("Update these entries? (Y/n)");
-        expect(text).toContain("OK conncp_db: fixture@1.2.3");
+        expect(text).toContain("OK conn_db: fixture@1.2.3");
         expect(text).not.toContain("test-secret");
-        for(const target of targets) expect(target.readEntries().conncp_db).toMatchObject({ command: moved.command, args: [...runtime.args, "--catalog"] });
+        for(const target of targets) expect(target.readEntries().conn_db).toMatchObject({ command: moved.command, args: [...runtime.args, "--catalog"] });
         expect(await screen(["b"], (prompter) => runtimeMenu(prompter, registry))).not.toContain("Update launch commands");
     });
 
@@ -93,7 +93,7 @@ describe("globally installed direct runtime", () => {
         form.writeEntry("new", legacy());
         expect(targets[0].readEntries().new.command).toBe(process.execPath);
         installed = null;
-        expect(() => form.writeEntry("another", legacy())).toThrow(/Install the conncp runtime first/);
+        expect(() => form.writeEntry("another", legacy())).toThrow(/Install the conn-mcp runtime first/);
         expect(targets[0].readEntries().another).toBeUndefined();
     });
 
@@ -107,7 +107,7 @@ describe("globally installed direct runtime", () => {
 
     it("does not rewrite extra flags or arbitrary node scripts as standard launches", () => {
         expect(standardLaunch({ ...legacy(), args: [...legacy().args, "--check"] }, "db")).toBe(false);
-        expect(standardLaunch({ command: "node", args: ["conncp-db"], env: {} }, "db")).toBe(false);
+        expect(standardLaunch({ command: "node", args: ["conn-mcp-db"], env: {} }, "db")).toBe(false);
         expect(standardLaunch(legacy(), "db")).toBe(true);
     });
 
@@ -117,22 +117,22 @@ describe("globally installed direct runtime", () => {
         fs.writeFileSync(npm, `require('node:fs').writeFileSync(${JSON.stringify(record)}, JSON.stringify(process.argv.slice(2)));`);
         vi.stubEnv("npm_execpath", npm);
         await installGlobalRuntime();
-        expect(JSON.parse(fs.readFileSync(record, "utf8"))).toEqual(["install", "--global", "--prefix", path.join(directory, "runtime"), "--prefer-online", "--no-fund", "--no-audit", "conncp@latest"]);
+        expect(JSON.parse(fs.readFileSync(record, "utf8"))).toEqual(["install", "--global", "--prefix", path.join(directory, "runtime"), "--prefer-online", "--no-fund", "--no-audit", "conn-mcp@latest"]);
     });
 
     it("finds a linked dedicated runtime without npm and preserves Node's version-switching alias", () => {
         const { folder } = fixture();
-        const alias = path.join(runtimeRoot(), "conncp");
+        const alias = path.join(runtimeRoot(), "conn-mcp");
         fs.mkdirSync(path.dirname(alias), { recursive: true });
         fs.symlinkSync(folder, alias, process.platform === "win32" ? "junction" : "dir");
         const nodeAlias = path.join(directory, "node-switch", "node.exe");
-        vi.stubGlobal("process", { ...process, execPath: nodeAlias, env: { CONNCP_HOME: directory, PATH: "" } });
+        vi.stubGlobal("process", { ...process, execPath: nodeAlias, env: { CONN_MCP_HOME: directory, PATH: "" } });
         expect(runtimePrefix()).toBe(path.join(directory, "runtime"));
         expect(findGlobalRuntime("db")).toEqual({ command: nodeAlias, args: [path.join(alias, "lib", "db.js")], version: "1.2.3", linked: true });
         expect(runtimeRoot(runtimePrefix(), "linux")).toBe(path.join(directory, "runtime", "lib", "node_modules"));
         expect(runtimeRoot(runtimePrefix(), "win32")).toBe(path.join(directory, "runtime", "node_modules"));
         // The old Node-version-specific path remains eligible for migration.
-        expect(standardLaunch({ command: nodeAlias, args: [path.join(directory, "old-node", "node_modules", "conncp", "lib", "db.js")], env: {} }, "db")).toBe(true);
+        expect(standardLaunch({ command: nodeAlias, args: [path.join(directory, "old-node", "node_modules", "conn-mcp", "lib", "db.js")], env: {} }, "db")).toBe(true);
         fs.unlinkSync(alias);
     });
 

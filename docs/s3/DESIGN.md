@@ -1,4 +1,4 @@
-# conncp-s3 — Design record
+# conn-mcp-s3 — Design record
 
 This document preserves the design decisions behind the initial S3 implementation in English. The implementation is complete locally, including the subsequent review fixes; acceptance against real AWS S3 and an intended S3-compatible service is still pending.
 
@@ -12,7 +12,7 @@ This document preserves the design decisions behind the initial S3 implementatio
 - Follow the sibling packages' Node.js 22+, TypeScript, MCP stdio and environment-based configuration conventions.
 - Provide an interactive `config` command, a non-interactive `--check` command and ESM/CJS library exports.
 
-The package is `conncp-s3`, and its executable is `conncp-s3`. Bucket selection belongs to connection setup, so agents can choose among registered connections without receiving account-wide bucket access through tool arguments.
+The package is `conn-mcp-s3`, and its executable is `conn-mcp-s3`. Bucket selection belongs to connection setup, so agents can choose among registered connections without receiving account-wide bucket access through tool arguments.
 
 ## 2. Initial scope
 

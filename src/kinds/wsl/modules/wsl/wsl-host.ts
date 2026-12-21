@@ -50,7 +50,7 @@ let activeProcessCount = 0;
  *
  * This class is the chokepoint: it holds the profile, so it applies the command guard
  * itself rather than trusting each caller to remember — the same reasoning as
- * `SshConnection` in `conncp-ssh`.
+ * `SshConnection` in `conn-mcp-ssh`.
  */
 export class WslHost {
     constructor(public readonly profile: WslHostProfile) {
@@ -306,7 +306,7 @@ export class WslHost {
                 let detail = `${raw.stdout.toString("utf8")}\n${raw.stderr.toString("utf8")}`.trim();
                 if (detail === "" && options.stdoutSink != null) {
                     // The reason went down the sink with the rest of stdout.
-                    detail = "wsl.exe reported a failure of its own (unknown distro, WSL service down) — run conncp-wsl --check";
+                    detail = "wsl.exe reported a failure of its own (unknown distro, WSL service down) — run conn-mcp-wsl --check";
                 }
                 throw new Error(`wsl.exe failed for distro '${this.profile.distro}': ${detail}`);
             }

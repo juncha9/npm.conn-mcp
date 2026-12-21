@@ -10,7 +10,7 @@ import { createJsonFileTarget } from "@db/modules/manage/targets/json-file";
 
 const ENTRY: McpServerEntry = {
     command: "custom-npx",
-    args: ["--yes", "conncp-db", "--custom-argument"],
+    args: ["--yes", "conn-mcp-db", "--custom-argument"],
     env: { DB_URL: "postgres://user:sensitive-value@localhost/app", DB_ALIAS: "saved-alias", DB_QUERY_TIMEOUT_MS: "12000", CUSTOM: "sensitive-value" },
 };
 const OTHER = { command: "other-mcp", args: [], env: { KEEP: "yes" } };

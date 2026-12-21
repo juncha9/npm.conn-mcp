@@ -12,7 +12,7 @@ let runtimeDirectory: string;
 beforeEach(() => {
     runtimeDirectory = fs.mkdtempSync(path.join(os.tmpdir(), "conn-entry-runtime-"));
     vi.spyOn(os, "homedir").mockReturnValue(runtimeDirectory);
-    vi.stubEnv("CONNCP_HOME", runtimeDirectory);
+    vi.stubEnv("CONN_MCP_HOME", runtimeDirectory);
 });
 afterEach(async () => {
     vi.restoreAllMocks(); vi.unstubAllEnvs();
@@ -45,15 +45,15 @@ describe("answersToEntry — what gets written", () => {
 
     it("uses the fallback command when the isolated runtime is missing", () => {
         const entry = answersToEntry(createAnswers());
-        expect(entry.command).toBe("conncp-db");
+        expect(entry.command).toBe("conn-mcp-db");
         expect(entry.args).toEqual([]);
         expect(isOurEntry(entry)).toBe(true);
     });
 
     it("uses the merged package in the isolated runtime prefix without npx", () => {
-        const root = path.join(runtimeRoot(), "conncp");
+        const root = path.join(runtimeRoot(), "conn-mcp");
         fs.mkdirSync(path.join(root, "lib"), { recursive: true });
-        fs.writeFileSync(path.join(root, "package.json"), JSON.stringify({ name: "conncp", version: "0.5.0" }));
+        fs.writeFileSync(path.join(root, "package.json"), JSON.stringify({ name: "conn-mcp", version: "0.5.0" }));
         const script = path.join(root, "lib", "db.js"); fs.writeFileSync(script, "// fixture");
         const entry = answersToEntry(createAnswers());
         expect(entry.command).toBe(process.execPath);
@@ -195,7 +195,7 @@ describe("entryToAnswers — pre-filling an edit", () => {
     it("reads a DB_URL entry into the split fields, so the edit is rewritten without the URL", () => {
         const answers = entryToAnswers("pg_shop", {
             command: "npx",
-            args: ["-y", "conncp-db"],
+            args: ["-y", "conn-mcp-db"],
             env: { DB_DRIVER: "postgres", DB_URL: "postgres://alice:p%40ss@10.0.0.9:5433/shop?sslmode=disable", DB_MAX_ROWS: "50" },
         });
 
@@ -210,7 +210,7 @@ describe("entryToAnswers — pre-filling an edit", () => {
     it("reads a hand-written boolean spelling", () => {
         const answers = entryToAnswers("pg_main", {
             command: "npx",
-            args: ["-y", "conncp-db"],
+            args: ["-y", "conn-mcp-db"],
             env: { DB_DRIVER: "postgres", DB_HOST: "h", DB_NAME: "d", DB_USER: "u", DB_READONLY: "yes", DB_ALLOW_DDL: "0" },
         });
 
@@ -225,7 +225,7 @@ describe("summarizeEntry", () => {
     it("describes the endpoint, the route and the settings in force", () => {
         const summary = summarizeEntry({
             command: "npx",
-            args: ["-y", "conncp-db"],
+            args: ["-y", "conn-mcp-db"],
             env: {
                 DB_DRIVER: "postgres", DB_HOST: "rds.internal", DB_PORT: "15432", DB_NAME: "appdb", DB_USER: "app_user",
                 DB_SSH_HOST: "203.0.113.5", DB_SSH_USER: "ubuntu", DB_SSH_HOST_KEY: "SHA256:x",
@@ -241,7 +241,7 @@ describe("summarizeEntry", () => {
     });
 
     it("reads the endpoint out of a DB_URL entry too", () => {
-        const summary = summarizeEntry({ command: "npx", args: ["-y", "conncp-db"], env: { DB_DRIVER: "postgres", DB_URL: "postgres://u:pw@h/d" } });
+        const summary = summarizeEntry({ command: "npx", args: ["-y", "conn-mcp-db"], env: { DB_DRIVER: "postgres", DB_URL: "postgres://u:pw@h/d" } });
 
         expect(summary.endpoint).toBe("u@h:5432/d");
         expect(summary.route).toBe("direct");
@@ -250,14 +250,14 @@ describe("summarizeEntry", () => {
 
 describe("isOurEntry", () => {
     it("recognizes every way the package is launched", () => {
-        expect(isOurEntry({ command: "npx", args: ["-y", "conncp-db"], env: {} })).toBe(true);
-        expect(isOurEntry({ command: "cmd", args: ["/c", "npx", "-y", "conncp-db"], env: {} })).toBe(true);
-        expect(isOurEntry({ command: "conncp-db", args: [], env: {} })).toBe(true);
-        expect(isOurEntry({ command: "C:\\nodejs\\conncp-db.cmd", args: [], env: {} })).toBe(true);
+        expect(isOurEntry({ command: "npx", args: ["-y", "conn-mcp-db"], env: {} })).toBe(true);
+        expect(isOurEntry({ command: "cmd", args: ["/c", "npx", "-y", "conn-mcp-db"], env: {} })).toBe(true);
+        expect(isOurEntry({ command: "conn-mcp-db", args: [], env: {} })).toBe(true);
+        expect(isOurEntry({ command: "C:\\nodejs\\conn-mcp-db.cmd", args: [], env: {} })).toBe(true);
     });
 
     it("leaves other servers alone", () => {
         expect(isOurEntry({ command: "postgres-mcp", args: ["--access-mode=unrestricted"], env: {} })).toBe(false);
-        expect(isOurEntry({ command: "npx", args: ["-y", "conncp-ssh"], env: {} })).toBe(false);
+        expect(isOurEntry({ command: "npx", args: ["-y", "conn-mcp-ssh"], env: {} })).toBe(false);
     });
 });

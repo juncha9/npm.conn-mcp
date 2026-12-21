@@ -37,7 +37,7 @@ describe("installed build switching in place", () => {
     it("answers every request across a switch, says so once, and skips a broken build", async () => {
         fs.mkdirSync(path.join(repo, ".tmp"), { recursive: true });
         base = fs.mkdtempSync(path.join(repo, ".tmp", "live-switch-"));
-        const install = path.join(base, "node_modules", "conncp");
+        const install = path.join(base, "node_modules", "conn-mcp");
         const home = path.join(base, "home");
         fs.mkdirSync(home, { recursive: true });
         fs.writeFileSync(path.join(home, "registry.json"), JSON.stringify({ version: 2, clients: [], connections: {
@@ -46,7 +46,7 @@ describe("installed build switching in place", () => {
 
         let stderr = "";
         const transport = new StdioClientTransport({ command: process.execPath, args: [path.join(install, "lib", "db.js"), "--catalog"],
-            env: { ...process.env, CONNCP_HOME: home } as Record<string, string>, stderr: "pipe" });
+            env: { ...process.env, CONN_MCP_HOME: home } as Record<string, string>, stderr: "pipe" });
         transport.stderr?.on("data", chunk => { stderr += chunk; });
         client = new Client({ name: "live-switch", version: "1.0.0" });
         let listChanged = 0;
@@ -59,7 +59,7 @@ describe("installed build switching in place", () => {
         installBuild(install, "2.0.0");
         const during = await Promise.all([status(), status(), status()]);
         expect(during.every(result => result.isError !== true)).toBe(true);
-        expect(during.flatMap(texts).filter(text => text.startsWith("The conncp DB server was updated from 1.0.0 to 2.0.0"))).toHaveLength(1);
+        expect(during.flatMap(texts).filter(text => text.startsWith("The conn-mcp DB server was updated from 1.0.0 to 2.0.0"))).toHaveLength(1);
         await expect.poll(() => listChanged).toBeGreaterThan(0);
         expect(texts(await status())).toHaveLength(1);
         expect(transport.pid).toBe(pid);

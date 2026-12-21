@@ -48,7 +48,7 @@ describe.runIf(process.platform === "win32")("runCliCommand through an npm .cmd 
     it("delivers a JSON payload full of shell metacharacters byte for byte", () => {
         const payload = toClaudeAddJsonPayload({
             command: "cmd",
-            args: ["/c", "npx", "-y", "conncp-wsl"],
+            args: ["/c", "npx", "-y", "conn-mcp-wsl"],
             env: {
                 WSL_DISTRO: "Ubuntu-24.04",
                 WSL_DENY_PATTERNS: "\\bcurl\\b.*\\|\\s*sh,rm -rf %HOME% & echo pwned | more",

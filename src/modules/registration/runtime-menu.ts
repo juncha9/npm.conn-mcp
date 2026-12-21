@@ -14,7 +14,7 @@ export async function prepareRuntime(prompter: RegistrationPrompter, registry: R
         if(installed.linked || !runtimeIsOlder(installed.version, version)) return true;
         prompter.clearScreen();
         writeWrapped(prompter, `Installed runtime: ${installed.version}. This setup: ${version}.`);
-        if(!await prompter.askYesNo("Update the conncp runtime to the latest release before continuing?", true)) return true;
+        if(!await prompter.askYesNo("Update the conn-mcp runtime to the latest release before continuing?", true)) return true;
     }
     prompter.clearScreen();
     writeWrapped(prompter, `Installing ${PACKAGE_NAME}@latest in ${runtimePrefix()}...`);
@@ -24,7 +24,7 @@ export async function prepareRuntime(prompter: RegistrationPrompter, registry: R
         prompter.clearScreen();
         return true;
     } catch(error) {
-        prompter.write(`${error instanceof Error ? error.message : "conncp runtime installation failed."}\n`);
+        prompter.write(`${error instanceof Error ? error.message : "conn-mcp runtime installation failed."}\n`);
         // A failed npm update may have removed files; only continue with a runtime
         // that is still discoverable, never with a stale pre-install snapshot.
         const available = installed ? registry.globalRuntime(kind) : null;
@@ -59,7 +59,7 @@ function connectionNames(registry: Registry, kind?: McpKind): string[] {
     return Object.entries(registry.read().connections).filter(([, item]) => item.entry && (!kind || item.kind === kind)).map(([name]) => name);
 }
 
-/** Kinds whose conncp_<kind> entry no longer starts the installed runtime, e.g. after Node or the runtime folder moved. */
+/** Kinds whose conn_<kind> entry no longer starts the installed runtime, e.g. after Node or the runtime folder moved. */
 function outdatedKinds(registry: Registry): McpKind[] {
     return KINDS.filter(kind => {
         if(!registry.isSessionMode(kind) || !registry.globalRuntime(kind)) return false;
@@ -97,7 +97,7 @@ async function installOrUpdate(prompter: RegistrationPrompter, registry: Registr
     return shouldRelaunch;
 }
 
-/** Install, update and manage the conncp runtime. */
+/** Install, update and manage the conn-mcp runtime. */
 export async function runtimeMenu(prompter: RegistrationPrompter, registry: Registry): Promise<RuntimeMenuOutcome> {
     // undefined: not checked in this visit; null: npm could not be reached
     let latest: string | null | undefined;
@@ -142,13 +142,13 @@ export async function runtimeMenu(prompter: RegistrationPrompter, registry: Regi
         } catch(error) {
             if(error instanceof PromptClosedError) throw error;
             if(error instanceof PromptBackError) continue;
-            prompter.write(`${error instanceof Error ? plainText(error.message) : "Could not configure the conncp runtime."}\n`);
+            prompter.write(`${error instanceof Error ? plainText(error.message) : "Could not configure the conn-mcp runtime."}\n`);
             await prompter.acknowledge();
         }
     }
 }
 
-/** Point each out-of-date conncp_<kind> entry at the installed runtime; connection settings stay in the catalog. */
+/** Point each out-of-date conn_<kind> entry at the installed runtime; connection settings stay in the catalog. */
 async function updateLaunchCommands(prompter: RegistrationPrompter, registry: Registry, kinds: McpKind[]): Promise<void> {
     const paint = prompter.paint;
     prompter.clearScreen();

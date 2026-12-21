@@ -48,7 +48,7 @@ describe.runIf(process.platform === "win32")("runCliCommand through an npm .cmd 
     it("delivers a JSON payload full of shell metacharacters byte for byte", () => {
         const payload = toClaudeAddJsonPayload({
             command: "cmd",
-            args: ["/c", "npx", "-y", "conncp-db"],
+            args: ["/c", "npx", "-y", "conn-mcp-db"],
             env: {
                 DB_SSH_KEY: "C:\\Users\\me\\.ssh\\id_ed25519",
                 DB_DENY_PATTERNS: "drop\s+table & echo pwned | more",

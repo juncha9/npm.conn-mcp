@@ -271,7 +271,7 @@ lib/
 .tmp/
 *.tgz
 
-### conncp ###
+### conn-mcp ###
 # Local catalog/profile backups — contain credentials, never commit
 registry.json
 registry.previous.json

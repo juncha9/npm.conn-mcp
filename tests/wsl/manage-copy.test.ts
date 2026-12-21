@@ -10,7 +10,7 @@ import { createJsonFileTarget } from "@wsl/modules/manage/targets/json-file";
 
 const ENTRY: McpServerEntry = {
     command: "custom-npx",
-    args: ["--yes", "conncp-wsl", "--custom-argument"],
+    args: ["--yes", "conn-mcp-wsl", "--custom-argument"],
     env: { WSL_DISTRO: "Ubuntu", WSL_USER: "deploy", WSL_CWD: "/opt/app", WSL_ALLOW_WINDOWS: "true", CUSTOM: "sensitive-value" },
 };
 const OTHER = { command: "other-mcp", args: [], env: { KEEP: "yes" } };

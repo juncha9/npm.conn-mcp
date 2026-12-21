@@ -18,7 +18,7 @@ export interface LaunchDependencies {
     output?: Writable;
 }
 
-/** This launcher's own copy of a kind's entry: lib/<kind>.js in the same conncp package. */
+/** This launcher's own copy of a kind's entry: lib/<kind>.js in the same conn-mcp package. */
 export function bundledEntry(kind: McpId): LaunchCommand {
     let directory = dirname(fileURLToPath(import.meta.url));
     for(;;) {
@@ -28,7 +28,7 @@ export function bundledEntry(kind: McpId): LaunchCommand {
         }
         const parent = dirname(directory);
         if(parent === directory) {
-            throw new Error("The conncp package could not be located; setup was not started.");
+            throw new Error("The conn-mcp package could not be located; setup was not started.");
         }
         directory = parent;
     }
@@ -47,16 +47,16 @@ export async function launchMcp(options: LaunchOptions, dependencies: LaunchDepe
     if(!runtime) {
         const prompter = new Prompter(dependencies.input ?? process.stdin, output, pendingInput);
         try {
-            prompter.write(`\n${PACKAGE_NAME} is not installed in the conncp runtime directory.\n`);
-            if(!await prompter.askYesNo("Install the conncp runtime before opening setup?", true)) return 0;
+            prompter.write(`\n${PACKAGE_NAME} is not installed in the conn-mcp runtime directory.\n`);
+            if(!await prompter.askYesNo("Install the conn-mcp runtime before opening setup?", true)) return 0;
             try {
                 prompter.write(`Installing ${PACKAGE_NAME}...\n`);
                 await (dependencies.installRuntime ?? installGlobalRuntime)();
                 runtime = findRuntime(options.mcpId);
-                if(!runtime) throw new Error("Installation completed but the conncp runtime could not be found.");
+                if(!runtime) throw new Error("Installation completed but the conn-mcp runtime could not be found.");
             } catch(error) {
-                if(error instanceof Error && error.message === "conncp runtime installation cancelled.") return 130;
-                prompter.write(`${error instanceof Error ? error.message : "conncp runtime installation failed."}\n`);
+                if(error instanceof Error && error.message === "conn-mcp runtime installation cancelled.") return 130;
+                prompter.write(`${error instanceof Error ? error.message : "conn-mcp runtime installation failed."}\n`);
                 // Setup still works without the runtime; saved connections wait for it in Sync.
                 if(!await prompter.askYesNo("Open setup from this launcher instead?", false)) return 1;
             }
@@ -76,7 +76,7 @@ export async function launchMcp(options: LaunchOptions, dependencies: LaunchDepe
     return (dependencies.runChild ?? runChild)(launch.command, argumentsList, pendingInput);
 }
 
-const ADD_USAGE = "Usage: conncp add <db|ssh|wsl|s3> <name> [options]. Run conncp add <kind> --help for each kind's options.";
+const ADD_USAGE = "Usage: conn-mcp add <db|ssh|wsl|s3> <name> [options]. Run conn-mcp add <kind> --help for each kind's options.";
 
 /**
  * Runs this launcher's own copy of the kind's `add`, never the installed runtime's: an older runtime
@@ -125,7 +125,7 @@ async function runChild(
     command: string,
     argumentsList: string[],
     pendingInput?: string,
-    extraEnvironment: Record<string, string> = { CONNCP_MENU: "1" }
+    extraEnvironment: Record<string, string> = { CONN_MCP_MENU: "1" }
 ): Promise<number> {
     return new Promise<number>((resolve, reject) => {
         const inheritInput = process.stdin.isTTY === true || (pendingInput == null && process.stdin.readableDidRead == false);

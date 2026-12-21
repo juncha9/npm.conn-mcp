@@ -13,7 +13,7 @@ let directory: string;
 let log: string;
 let executable: string;
 beforeEach(() => {
-    directory = fs.mkdtempSync(path.join(os.tmpdir(), "conncp-codex-cli-"));
+    directory = fs.mkdtempSync(path.join(os.tmpdir(), "conn-mcp-codex-cli-"));
     log = path.join(directory, "calls.jsonl");
     const script = path.join(directory, "fake-codex.cjs");
     fs.writeFileSync(script, `require("fs").appendFileSync(${JSON.stringify(log)}, JSON.stringify({ args: process.argv.slice(2), home: process.env.CODEX_HOME }) + "\\n");\nprocess.exit(Number(process.env.FAKE_CODEX_EXIT ?? 0));\n`);
@@ -29,29 +29,29 @@ beforeEach(() => {
 });
 afterEach(() => {
     vi.unstubAllEnvs();
-    expect(path.basename(directory)).toMatch(/^conncp-codex-cli-/);
+    expect(path.basename(directory)).toMatch(/^conn-mcp-codex-cli-/);
     fs.rmSync(directory, { recursive: true, force: true });
 });
 
 const calls = () => fs.readFileSync(log, "utf8").trim().split("\n").map(line => JSON.parse(line) as { args: string[]; home: string });
-const entry = { command: "node", args: ["C:/Program Files/conncp/lib/db.js", "--catalog"], env: { CONNCP_HOME: "C:/a b/(home)&x", EMPTY: "" } };
+const entry = { command: "node", args: ["C:/Program Files/conn-mcp/lib/db.js", "--catalog"], env: { CONN_MCP_HOME: "C:/a b/(home)&x", EMPTY: "" } };
 
 describe("Codex target through the CLI", () => {
     it("adds with --env per variable and the command after --, against the CODEX_HOME it reads", () => {
         const target = createCodexTarget({ executable });
-        expect(target.writeEntry("conncp_db", entry)).toEqual({ status: "written", detail: path.join(directory, "home", "config.toml") });
+        expect(target.writeEntry("conn_db", entry)).toEqual({ status: "written", detail: path.join(directory, "home", "config.toml") });
         const [call] = calls();
-        expect(call.args).toEqual(toCodexAddArguments("conncp_db", entry));
-        expect(call.args).toEqual(["mcp", "add", "conncp_db", "--env", "CONNCP_HOME=C:/a b/(home)&x", "--env", "EMPTY=", "--", "node", "C:/Program Files/conncp/lib/db.js", "--catalog"]);
+        expect(call.args).toEqual(toCodexAddArguments("conn_db", entry));
+        expect(call.args).toEqual(["mcp", "add", "conn_db", "--env", "CONN_MCP_HOME=C:/a b/(home)&x", "--env", "EMPTY=", "--", "node", "C:/Program Files/conn-mcp/lib/db.js", "--catalog"]);
         expect(path.resolve(call.home)).toBe(path.join(directory, "home"));
     });
 
     it("removes through the CLI and reports a failing CLI without writing the file", () => {
         const target = createCodexTarget({ executable });
-        expect(target.removeEntry("conncp_db").status).toBe("written");
-        expect(calls()[0].args).toEqual(["mcp", "remove", "conncp_db"]);
+        expect(target.removeEntry("conn_db").status).toBe("written");
+        expect(calls()[0].args).toEqual(["mcp", "remove", "conn_db"]);
         vi.stubEnv("FAKE_CODEX_EXIT", "2");
-        const failed = target.writeEntry("conncp_db", entry);
+        const failed = target.writeEntry("conn_db", entry);
         expect(failed.status).toBe("unavailable");
         expect(failed.detail).toContain("codex exited with 2");
         expect(fs.existsSync(path.join(directory, "home", "config.toml"))).toBe(false);
@@ -59,8 +59,8 @@ describe("Codex target through the CLI", () => {
 
     it("edits the file itself when the CLI is not installed", () => {
         const target = createCodexTarget({ executable: null });
-        target.writeEntry("conncp_db", entry);
-        expect(target.readEntries().conncp_db).toEqual(entry);
+        target.writeEntry("conn_db", entry);
+        expect(target.readEntries().conn_db).toEqual(entry);
         expect(fs.existsSync(log)).toBe(false);
     });
 });
