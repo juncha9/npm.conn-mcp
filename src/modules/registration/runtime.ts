@@ -2,12 +2,18 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { execFile } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import { promisify, stripVTControlCharacters } from "node:util";
 import { KINDS } from "./types";
 import type { McpKind, McpServerEntry } from "./types";
 
 export interface LaunchCommand { command: string; args: string[] }
-export interface GlobalRuntime extends LaunchCommand { version: string; linked: boolean }
+export interface GlobalRuntime extends LaunchCommand {
+    version: string;
+    linked: boolean;
+    source?: "managed" | "global";
+    prefix?: string;
+}
 
 /** One package carries the menu and every kind's server. */
 export const PACKAGE_NAME = "conn-mcp";
@@ -25,7 +31,7 @@ export function runtimeRoot(prefix = runtimePrefix(), platform = process.platfor
     return path.join(prefix, ...(platform === "win32" ? [] : ["lib"]), "node_modules");
 }
 
-export const runtimeInstallCommand = () => `npm install --global --prefix "${runtimePrefix()}" ${PACKAGE_NAME}@latest`;
+export const runtimeInstallCommand = (prefix = runtimePrefix()) => `npm install --global --prefix "${prefix}" ${PACKAGE_NAME}@latest`;
 
 /** Called only from Runtime's "Check for updates", never during menu/server startup. */
 export async function latestRuntimeVersion(timeoutMs = 6000): Promise<string | null> {
@@ -110,28 +116,80 @@ export function npmCli(): string {
 
 export const DELEGATED_VERSION_ENV = "CONN_MCP_DELEGATED_VERSION";
 
-function findInstalledEntry(entryFile: string, root?: string): GlobalRuntime | null {
+/**
+ * Detects a real `npm install -g conn-mcp` installation from the running entry script.
+ * Excludes `npx` ephemeral caches (`_npx`), symlinks (`npm link`), and project-local `node_modules`
+ * by requiring a global bin shim beside `node_modules` (Windows) or in `<prefix>/bin` (POSIX).
+ */
+export function findNpmGlobalInstall(scriptPath = fileURLToPath(import.meta.url)): { directory: string; prefix: string } | null {
     try {
-        const directory = path.join(root ?? runtimeRoot(), PACKAGE_NAME);
-        const metadata = JSON.parse(fs.readFileSync(path.join(directory, "package.json"), "utf8"));
-        const script = path.join(directory, "lib", entryFile);
-        if(metadata.name !== PACKAGE_NAME || typeof metadata.version !== "string" || fs.statSync(script).isFile() == false) {
+        const real = fs.realpathSync(scriptPath);
+        const libDirectory = path.dirname(real);
+        const packageDirectory = path.dirname(libDirectory);
+        const modulesDirectory = path.dirname(packageDirectory);
+        if(path.basename(libDirectory) !== "lib"
+            || path.basename(packageDirectory) !== PACKAGE_NAME
+            || path.basename(modulesDirectory) !== "node_modules"
+            || real.split(/[\\/]/).includes("_npx")
+            || fs.lstatSync(packageDirectory).isSymbolicLink() == true) {
             return null;
         }
-        // Preserve the Node alias and package link; the runtime prefix is independent of Node versions.
-        return { command: process.execPath, args: [script], version: metadata.version, linked: fs.lstatSync(directory).isSymbolicLink() };
+        const modulesParent = path.dirname(modulesDirectory);
+        const bins = ["conn-mcp", "conn-mcp.cmd", "conn-mcp.ps1", "connmcp", "connmcp.cmd", "connmcp.ps1"]
+            .map((name) => path.join(modulesParent, name));
+        let prefix = modulesParent;
+        if(path.basename(modulesParent) === "lib") {
+            const posixPrefix = path.dirname(modulesParent);
+            bins.push(path.join(posixPrefix, "bin", "conn-mcp"), path.join(posixPrefix, "bin", "connmcp"));
+            prefix = posixPrefix;
+        }
+        const hasGlobalBin = bins.some((bin) => {
+            try { return fs.statSync(bin).isFile(); }
+            catch { return false; }
+        });
+        if(hasGlobalBin == false) {
+            return null;
+        }
+        return { directory: packageDirectory, prefix };
     }
     catch {
         return null;
     }
 }
 
-export function findGlobalRuntime(kind: McpKind, root?: string): GlobalRuntime | null {
-    return findInstalledEntry(`${kind}.js`, root);
+function readInstalledEntry(directory: string, entryFile: string, source: "managed" | "global", prefix: string): GlobalRuntime | null {
+    try {
+        const metadata = JSON.parse(fs.readFileSync(path.join(directory, "package.json"), "utf8"));
+        const script = path.join(directory, "lib", entryFile);
+        if(metadata.name !== PACKAGE_NAME || typeof metadata.version !== "string" || fs.statSync(script).isFile() == false) {
+            return null;
+        }
+        // Preserve the Node alias and package link; the runtime prefix is independent of Node versions.
+        return { command: process.execPath, args: [script], version: metadata.version, linked: fs.lstatSync(directory).isSymbolicLink(), source, prefix };
+    }
+    catch {
+        return null;
+    }
 }
 
-export function findGlobalCliRuntime(root?: string): GlobalRuntime | null {
-    return findInstalledEntry("cli.js", root);
+function findInstalledEntry(entryFile: string, root?: string, scriptPath?: string): GlobalRuntime | null {
+    const managed = readInstalledEntry(path.join(root ?? runtimeRoot(), PACKAGE_NAME), entryFile, "managed", root == null ? runtimePrefix() : path.dirname(root));
+    if(managed != null || root != null) {
+        return managed;
+    }
+    const globalInstall = findNpmGlobalInstall(scriptPath);
+    if(globalInstall == null) {
+        return null;
+    }
+    return readInstalledEntry(globalInstall.directory, entryFile, "global", globalInstall.prefix);
+}
+
+export function findGlobalRuntime(kind: McpKind, root?: string, scriptPath?: string): GlobalRuntime | null {
+    return findInstalledEntry(`${kind}.js`, root, scriptPath);
+}
+
+export function findGlobalCliRuntime(root?: string, scriptPath?: string): GlobalRuntime | null {
+    return findInstalledEntry("cli.js", root, scriptPath);
 }
 
 /** Prevents re-delegation loops when a runtime package's manifest version disagrees with its bundled cli.js. */
@@ -174,9 +232,11 @@ async function runNpm(argumentsList: string[], failure: string, retry: string): 
 }
 
 /** Management-only. No npm process is started by a configured MCP server. */
-export async function installGlobalRuntime(): Promise<void> {
-    await runNpm(["install", "--global", "--prefix", runtimePrefix(), "--prefer-online", "--no-fund", "--no-audit", `${PACKAGE_NAME}@latest`],
-        "conn-mcp runtime installation failed.", runtimeInstallCommand());
+export async function installGlobalRuntime(target?: { source?: "managed" | "global"; prefix?: string }): Promise<void> {
+    const prefix = target?.prefix ?? runtimePrefix();
+    const retry = target?.source === "global" ? `npm install -g ${PACKAGE_NAME}@latest` : runtimeInstallCommand(prefix);
+    await runNpm(["install", "--global", "--prefix", prefix, "--prefer-online", "--no-fund", "--no-audit", `${PACKAGE_NAME}@latest`],
+        "conn-mcp runtime installation failed.", retry);
 }
 
 /** Forms use an installed runtime; the bare command is only a not-yet-installed draft. */

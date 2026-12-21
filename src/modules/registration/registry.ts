@@ -198,8 +198,10 @@ export class Registry {
 
     /** Installs or updates conn-mcp, which carries every kind; returns the given kind's launch. */
     async installRuntime(kind: McpKind = "db"): Promise<GlobalRuntime> {
-        if(this.installedRuntime()?.linked) throw new RegistryError("This is a linked development installation. Build or update its source checkout instead.");
-        await (this.runtimeOptions.install ?? installGlobalRuntime)();
+        const installed = this.installedRuntime();
+        if(installed?.linked) throw new RegistryError("This is a linked development installation. Build or update its source checkout instead.");
+        if(this.runtimeOptions.install != null) await this.runtimeOptions.install();
+        else await installGlobalRuntime(installed ?? undefined);
         return this.requireRuntime(kind);
     }
 

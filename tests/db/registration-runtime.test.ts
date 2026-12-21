@@ -5,7 +5,7 @@ import path from "node:path";
 import { PassThrough } from "node:stream";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Registry, entryKind } from "@/modules/registration/registry";
-import { findGlobalRuntime, installGlobalRuntime, standardLaunch, runtimePrefix, runtimeRoot, runtimeIsOlder, npmCli } from "@/modules/registration/runtime";
+import { findGlobalRuntime, findNpmGlobalInstall, installGlobalRuntime, standardLaunch, runtimePrefix, runtimeRoot, runtimeIsOlder, npmCli } from "@/modules/registration/runtime";
 import type { GlobalRuntime } from "@/modules/registration/runtime";
 import { prepareRuntime, runtimeMenu } from "@/modules/registration/runtime-menu";
 // Runtime screens open from the conn-mcp menu, which draws them with the shared prompter.
@@ -128,7 +128,7 @@ describe("globally installed direct runtime", () => {
         const nodeAlias = path.join(directory, "node-switch", "node.exe");
         vi.stubGlobal("process", { ...process, execPath: nodeAlias, env: { CONN_MCP_HOME: directory, PATH: "" } });
         expect(runtimePrefix()).toBe(path.join(directory, "runtime"));
-        expect(findGlobalRuntime("db")).toEqual({ command: nodeAlias, args: [path.join(alias, "lib", "db.js")], version: "1.2.3", linked: true });
+        expect(findGlobalRuntime("db")).toEqual({ command: nodeAlias, args: [path.join(alias, "lib", "db.js")], version: "1.2.3", linked: true, source: "managed", prefix: runtimePrefix() });
         expect(runtimeRoot(runtimePrefix(), "linux")).toBe(path.join(directory, "runtime", "lib", "node_modules"));
         expect(runtimeRoot(runtimePrefix(), "win32")).toBe(path.join(directory, "runtime", "node_modules"));
         // The old Node-version-specific path remains eligible for migration.
@@ -213,5 +213,73 @@ describe("globally installed direct runtime", () => {
         expect(npmCli()).toBe(realpath(bundled));
         fs.unlinkSync(bundled);
         expect(npmCli()).toBe(realCli);
+    });
+
+    it("uses a global npm install directly as the runtime without a separate managed copy", () => {
+        const prefix = path.join(directory, "global-npm");
+        const pkgDir = path.join(prefix, "node_modules", "conn-mcp");
+        fs.mkdirSync(path.join(pkgDir, "lib"), { recursive: true });
+        fs.writeFileSync(path.join(pkgDir, "package.json"), JSON.stringify({ name: "conn-mcp", version: "0.1.2" }));
+        fs.writeFileSync(path.join(pkgDir, "lib", "cli.js"), "// cli");
+        fs.writeFileSync(path.join(pkgDir, "lib", "db.js"), "// db");
+        fs.writeFileSync(path.join(prefix, "connmcp.cmd"), "@echo off\n");
+
+        const detected = findGlobalRuntime("db", undefined, path.join(pkgDir, "lib", "cli.js"));
+        expect(detected).toMatchObject({
+            version: "0.1.2",
+            linked: false,
+            source: "global",
+            prefix: fs.realpathSync(prefix),
+            args: [path.join(fs.realpathSync(pkgDir), "lib", "db.js")],
+        });
+        expect(standardLaunch({ command: detected!.command, args: detected!.args, env: {} }, "db")).toBe(true);
+
+        // POSIX layout: <prefix>/lib/node_modules/conn-mcp + <prefix>/bin/conn-mcp
+        const posixPrefix = path.join(directory, "usr-local");
+        const posixPkg = path.join(posixPrefix, "lib", "node_modules", "conn-mcp");
+        fs.mkdirSync(path.join(posixPkg, "lib"), { recursive: true });
+        fs.mkdirSync(path.join(posixPrefix, "bin"), { recursive: true });
+        fs.writeFileSync(path.join(posixPkg, "package.json"), JSON.stringify({ name: "conn-mcp", version: "0.1.2" }));
+        fs.writeFileSync(path.join(posixPkg, "lib", "cli.js"), "// cli");
+        fs.writeFileSync(path.join(posixPrefix, "bin", "conn-mcp"), "#!/bin/sh\n");
+        expect(findNpmGlobalInstall(path.join(posixPkg, "lib", "cli.js"))).toEqual({
+            directory: fs.realpathSync(posixPkg),
+            prefix: fs.realpathSync(posixPrefix),
+        });
+    });
+
+    it("rejects npx caches and local node_modules from global runtime detection", () => {
+        const npxPrefix = path.join(directory, "_npx", "hash123");
+        const npxPkg = path.join(npxPrefix, "node_modules", "conn-mcp");
+        fs.mkdirSync(path.join(npxPkg, "lib"), { recursive: true });
+        fs.writeFileSync(path.join(npxPkg, "lib", "cli.js"), "// cli");
+        fs.writeFileSync(path.join(npxPrefix, "connmcp.cmd"), "@echo off\n");
+        expect(findNpmGlobalInstall(path.join(npxPkg, "lib", "cli.js"))).toBeNull();
+
+        const localProject = path.join(directory, "my-app");
+        const localPkg = path.join(localProject, "node_modules", "conn-mcp");
+        fs.mkdirSync(path.join(localPkg, "lib"), { recursive: true });
+        fs.writeFileSync(path.join(localPkg, "lib", "cli.js"), "// cli");
+        expect(findNpmGlobalInstall(path.join(localPkg, "lib", "cli.js"))).toBeNull();
+    });
+
+    it("shows global npm install details and updates that prefix in Runtime", async () => {
+        const globalPrefix = path.join(directory, "global-npm");
+        const npm = path.join(directory, "npm-cli.js");
+        const log = path.join(directory, "npm-args.json");
+        fs.writeFileSync(path.join(directory, "package.json"), JSON.stringify({ type: "commonjs" }));
+        fs.writeFileSync(npm, `require('fs').writeFileSync(${JSON.stringify(log)}, JSON.stringify(process.argv.slice(2)));`);
+        vi.stubEnv("npm_execpath", npm);
+
+        await installGlobalRuntime({ source: "global", prefix: globalPrefix });
+        const args = JSON.parse(fs.readFileSync(log, "utf8")) as string[];
+        expect(args).toEqual(["install", "--global", "--prefix", globalPrefix, "--prefer-online", "--no-fund", "--no-audit", "conn-mcp@latest"]);
+
+        const registry = new Registry([], path.join(directory, "global-screen.json"), {
+            find: () => ({ command: process.execPath, args: [path.join(globalPrefix, "node_modules", "conn-mcp", "lib", "db.js")], version: "0.1.2", linked: false, source: "global", prefix: globalPrefix }),
+        });
+        const text = await screen(["b"], (prompter) => runtimeMenu(prompter, registry));
+        expect(text).toContain("global npm install");
+        expect(text).toContain(globalPrefix);
     });
 });

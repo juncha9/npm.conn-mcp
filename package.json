@@ -1,6 +1,6 @@
 {
     "name": "conn-mcp",
-    "version": "0.1.1",
+    "version": "0.1.2",
     "description": "MCP servers that let an AI agent work with databases, SSH hosts, WSL distros and S3 buckets — one package, one setup menu, one shared connection catalog.",
     "keywords": [
         "mcp",

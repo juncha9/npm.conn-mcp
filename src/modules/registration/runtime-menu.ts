@@ -17,7 +17,7 @@ export async function prepareRuntime(prompter: RegistrationPrompter, registry: R
         if(!await prompter.askYesNo("Update the conn-mcp runtime to the latest release before continuing?", true)) return true;
     }
     prompter.clearScreen();
-    writeWrapped(prompter, `Installing ${PACKAGE_NAME}@latest in ${runtimePrefix()}...`);
+    writeWrapped(prompter, `Installing ${PACKAGE_NAME}@latest in ${installed?.prefix ?? runtimePrefix()}...`);
     prompter.write("Installation runs during setup. Saved connections will start Node directly.\n");
     try {
         await registry.installRuntime(kind);
@@ -73,8 +73,9 @@ export type RuntimeMenuOutcome = "back" | "relaunch";
 
 async function installOrUpdate(prompter: RegistrationPrompter, registry: Registry): Promise<boolean> {
     const paint = prompter.paint;
+    const targetPrefix = registry.installedRuntime()?.prefix ?? runtimePrefix();
     prompter.clearScreen();
-    prompter.write(`Installing ${paint.accent(`${PACKAGE_NAME}@latest`)} into ${plainText(runtimePrefix())}...\n`);
+    prompter.write(`Installing ${paint.accent(`${PACKAGE_NAME}@latest`)} into ${plainText(targetPrefix)}...\n`);
     let shouldRelaunch = false;
     try {
         const runtime = await registry.installRuntime();
@@ -109,8 +110,9 @@ export async function runtimeMenu(prompter: RegistrationPrompter, registry: Regi
             const target = installed && !installed.linked ? updateTarget(installed.version, latest) : null;
 
             const row = (label: string, value: string) => prompter.write(`  ${paint.dim(label.padEnd(10))}${value}\n`);
-            prompter.write(`${paint.bold("Runtime")}   ${PACKAGE_NAME} ${installed ? paint.accent(installed.version) : paint.warning("not installed")}${installed?.linked ? paint.dim("  development link") : ""}\n`);
-            row("Location", plainText(runtimePrefix()));
+            const modeTag = installed?.linked ? paint.dim("  development link") : installed?.source === "global" ? paint.dim("  global npm install") : "";
+            prompter.write(`${paint.bold("Runtime")}   ${PACKAGE_NAME} ${installed ? paint.accent(installed.version) : paint.warning("not installed")}${modeTag}\n`);
+            row("Location", plainText(installed?.prefix ?? runtimePrefix()));
             if(latest === null) prompter.write(paint.warning("! Could not reach npm to check for updates.\n"));
             else if(latest !== undefined && installed && !target) prompter.write(`${paint.success("Up to date")} ${paint.dim(`· latest ${latest}`)}\n`);
             prompter.write("\n");

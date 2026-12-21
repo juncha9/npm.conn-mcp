@@ -8,34 +8,39 @@ Requires **Node.js 22+ and npm**. WSL runs on Windows with an installed Linux di
 
 ## Install and set up
 
+Install globally once, then open the setup menu:
+
+```sh
+npm install -g conn-mcp
+connmcp
+```
+
+1. Open **Register**, select the AI services you use, then choose **Apply registration** and confirm the review.
+2. Open **Database**, **SSH**, **WSL** or **S3**, add a connection and save it. The kind's screen contains its connections and a Back action; shared settings are in the main menu.
+3. Restart or reconnect your AI clients to load the saved connections.
+
+A global `npm install -g conn-mcp` installation is used directly as the MCP server runtime — no extra runtime installation is needed.
+
+You can also run without installing globally:
+
 ```sh
 npx -y conn-mcp@latest
 ```
 
-1. Open **Runtime** and choose **Install conn-mcp**. This installs one runtime for all four kinds.
-2. Open **Register**, select the AI services you use, then choose **Apply registration** and confirm the review.
-3. Open **Database**, **SSH**, **WSL** or **S3**, add a connection and save it. The kind's screen contains its connections and a Back action; shared settings are in the main menu.
-4. Restart or reconnect your AI clients to load the saved connections.
+When run from an ephemeral `npx` cache, open **Runtime** and choose **Install conn-mcp** first so saved AI client entries point to a persistent installation under `~/.connmcp/runtime`.
 
 Add requires at least one registered service. Existing matching connections are imported when you apply registration; differing versions remain available for review in **Sync > Import existing connections**.
 
 You can open a kind's setup directly:
 
 ```sh
-npx -y conn-mcp@latest db
-npx -y conn-mcp@latest ssh
-npx -y conn-mcp@latest wsl
-npx -y conn-mcp@latest s3
+connmcp db
+connmcp ssh
+connmcp wsl
+connmcp s3
 ```
 
-To install the setup command globally instead:
-
-```sh
-npm install -g conn-mcp@latest
-conn-mcp
-```
-
-`conn-mcp setup` and `conn-mcp config` open the same main menu. `conn-mcp register` and `conn-mcp sync` open the shared registration and comparison screens. `--target codex` preselects Codex in Register; saves still apply to all registered services. Run `conn-mcp --help` for the command reference.
+`conn-mcp` and `connmcp` run the same CLI. `connmcp setup` and `connmcp config` open the same main menu. `connmcp register` and `connmcp sync` open the shared registration and comparison screens. `--target codex` preselects Codex in Register; saves still apply to all registered services. Run `connmcp --help` for the command reference.
 
 The package exposes **`conn-mcp`** (with **`connmcp`** as a shorter alias). Database, SSH, WSL and S3 servers have separate entry files inside the same package; they do not need separate npm installations.
 
@@ -59,13 +64,15 @@ List objects, inspect and edit UTF-8 content, and upload or download files in on
 
 ## Runtime and updates
 
-**Runtime** installs and updates the single `conn-mcp` runtime. Choose **Check for updates**, then **Update to <version>** when a newer release is available. Opening the main menu does not query npm: **Update available <version>** means the installed runtime is older than the setup version already running. A linked development installation is shown as such and is never offered an update.
+**Runtime** manages the single `conn-mcp` runtime. When you install globally with `npm install -g conn-mcp`, that global package is recognized and used directly as the runtime (no second copy under `~/.connmcp/runtime`). When run via `npx`, **Runtime** installs a persistent copy under `<catalog>/runtime`.
+
+Choose **Check for updates**, then **Update to <version>** when a newer release is available — or run `npm install -g conn-mcp@latest` in your terminal for a global install. Opening the main menu does not query npm: **Update available <version>** means the installed runtime is older than the setup version already running. A linked development installation is shown as such and is never offered an update.
 
 Runtime also contains **Update launch commands** when a `connmcp_<kind>` entry no longer starts the installed runtime (for example after Node moved).
 
-The catalog directory is `~/.connmcp`, or `$CONN_MCP_HOME` when set. Runtime installs below that directory:
+The catalog directory is `~/.connmcp`, or `$CONN_MCP_HOME` when set. Managed `npx` runtimes install below that directory:
 
-| Platform | Runtime prefix | Package directory |
+| Platform | Managed runtime prefix | Package directory |
 | --- | --- | --- |
 | Windows | `<catalog>/runtime` | `<catalog>/runtime/node_modules/conn-mcp` |
 | macOS / Linux | `<catalog>/runtime` | `<catalog>/runtime/lib/node_modules/conn-mcp` |
