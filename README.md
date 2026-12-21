@@ -37,7 +37,7 @@ conn-mcp
 
 `conn-mcp setup` and `conn-mcp config` open the same main menu. `conn-mcp register` and `conn-mcp sync` open the shared registration and comparison screens. `--target codex` preselects Codex in Register; saves still apply to all registered services. Run `conn-mcp --help` for the command reference.
 
-The package exposes **one command, `conn-mcp`**. Database, SSH, WSL and S3 servers have separate entry files inside the same package; they do not need separate npm installations.
+The package exposes **`conn-mcp`** (with **`connmcp`** as a shorter alias). Database, SSH, WSL and S3 servers have separate entry files inside the same package; they do not need separate npm installations.
 
 ## Choose a connection kind
 

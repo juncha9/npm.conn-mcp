@@ -50,7 +50,7 @@ lib/
   db.js  ssh.js  wsl.js  s3.js  server, config and --check entries
 ```
 
-The only npm `bin` is `conn-mcp`. Server entries are direct Node paths to `lib/<kind>.js`; they are not additional npm commands. The package has no public library exports.
+The package exposes `conn-mcp` and its `connmcp` alias pointing to `lib/cli.js`. Server entries are direct Node paths to `lib/<kind>.js`; they are not additional npm commands. The package has no public library exports.
 
 `tsup.config.ts` builds independent ESM entries with splitting disabled. Each kind loads its own code and drivers, so importing another kind's server or SDK at the shared entry would change startup and memory behavior. The build injects `__PACKAGE_VERSION__` from the root package manifest into all entries.
 

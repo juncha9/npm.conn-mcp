@@ -28,7 +28,8 @@
     },
     "type": "module",
     "bin": {
-        "conn-mcp": "lib/cli.js"
+        "conn-mcp": "lib/cli.js",
+        "connmcp": "lib/cli.js"
     },
     "files": [
         "lib",
