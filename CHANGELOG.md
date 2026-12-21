@@ -2,6 +2,10 @@
 
 All notable changes to `conn-mcp` will be documented in this file.
 
+## 0.1.1 — 2026-12-21
+
+- Expose `connmcp` as a shorter CLI alias alongside `conn-mcp` in `bin`.
+
 ## 0.1.0 — 2026-12-21
 
 - Initial standalone release of `conn-mcp` under `AGPL-3.0-or-later`.
