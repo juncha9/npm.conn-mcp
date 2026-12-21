@@ -61,7 +61,7 @@ List objects, inspect and edit UTF-8 content, and upload or download files in on
 
 **Runtime** installs and updates the single `conn-mcp` runtime. Choose **Check for updates**, then **Update to <version>** when a newer release is available. Opening the main menu does not query npm: **Update available <version>** means the installed runtime is older than the setup version already running. A linked development installation is shown as such and is never offered an update.
 
-Runtime also contains **Update launch commands** when a `conn_<kind>` entry no longer starts the installed runtime (for example after Node moved).
+Runtime also contains **Update launch commands** when a `connmcp_<kind>` entry no longer starts the installed runtime (for example after Node moved).
 
 The catalog directory is `~/.connmcp`, or `$CONN_MCP_HOME` when set. Runtime installs below that directory:
 
@@ -76,11 +76,11 @@ After saving changed settings or updating the runtime, setup checks MCP startup 
 
 ## How connections appear in AI services
 
-Connections are grouped by kind: each AI service gets one entry per kind. Six database connections appear as one `conn_db` entry and four SSH hosts as one `conn_ssh` entry. Each AI client session starts one process per kind. Passwords stay in the conn-mcp catalog; a service entry holds only the command that starts its server.
+Connections are grouped by kind: each AI service gets one entry per kind. Six database connections appear as one `connmcp_db` entry and four SSH hosts as one `connmcp_ssh` entry. Each AI client session starts one process per kind. Passwords stay in the conn-mcp catalog; a service entry holds only the command that starts its server.
 
 Each server reads the catalog at startup and again when the file changes, checked before each tool call and every 30 seconds while idle. Added, changed and removed connections apply to open sessions; the next tool result says what changed, and an unchanged connection keeps its open sessions. A first connection of a kind adds a new service entry, which still needs a reconnect. Tools include the saved connection name, such as `pg_main__db_query` or `remote_main__ssh_exec`. Connections open lazily; listing tools does not connect to remote services. Call `db_catalog_status`, `ssh_catalog_status`, `wsl_catalog_status` or `s3_catalog_status` to inspect loaded and skipped connections without printing credentials. If the catalog is missing or invalid, a newly started server exposes its status tool so the problem remains visible.
 
-Connection names use ASCII letters, digits, underscores or hyphens: Database up to 35 characters, SSH/WSL up to 30, and S3 up to 37. The names `conn_db`, `conn_ssh`, `conn_wsl` and `conn_s3` are reserved.
+Connection names use ASCII letters, digits, underscores or hyphens: Database up to 32 characters, SSH/WSL up to 27, and S3 up to 34. The names `connmcp_db`, `connmcp_ssh`, `connmcp_wsl` and `connmcp_s3` are reserved.
 
 ## Register, compare and import
 

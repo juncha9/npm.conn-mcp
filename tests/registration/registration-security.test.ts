@@ -131,8 +131,8 @@ describe("catalog security documentation evidence", () => {
         const text = await screen(["2", "y", "back"], prompter => importMenu(prompter, restored));
         expect(text).toContain("Import complete");
         expect(restored.read().connections.fixture.entry).toEqual(original);
-        expect(Object.keys(target.readEntries())).toEqual(["conn_db"]);
-        expect(target.readEntries().conn_db.env).toEqual({ CONN_MCP_HOME: path.dirname(restored.file) });
+        expect(Object.keys(target.readEntries())).toEqual(["connmcp_db"]);
+        expect(target.readEntries().connmcp_db.env).toEqual({ CONN_MCP_HOME: path.dirname(restored.file) });
         expect(fs.readFileSync(target.location, "utf8")).not.toContain("fixture-password");
         expect(text).not.toContain("fixture-password");
     });

@@ -10,7 +10,7 @@ Follow [Install and set up](../README.md#install-and-set-up), then open WSL from
 npx -y conn-mcp@latest wsl
 ```
 
-Use the main `conn-mcp` menu for Register and Sync, with import inside Sync. Runtime contains installation, updates and migration. Connections are grouped into one `conn_<kind>` entry in each AI service. This kind's screen manages its saved connections. See the shared [upgrade guide](../README.md#upgrading-from-03x-to-040), [how connections appear](../README.md#how-connections-appear-in-ai-services) and [catalog security](../README.md#catalog-security-and-recovery).
+Use the main `conn-mcp` menu for Register and Sync, with import inside Sync. Runtime contains installation, updates and migration. Connections are grouped into one `connmcp_<kind>` entry in each AI service. This kind's screen manages its saved connections. See the shared [upgrade guide](../README.md#upgrading-from-03x-to-040), [how connections appear](../README.md#how-connections-appear-in-ai-services) and [catalog security](../README.md#catalog-security-and-recovery).
 
 In 0.3.x and earlier this server was distributed as `conn-mcp-wsl` with an `conn-mcp-wsl` command. Version 0.4.0 uses `conn-mcp` and the single `conn-mcp` command.
 
@@ -28,12 +28,12 @@ The command accepts new names only and prints one JSON result. A saved connectio
 
 ## Managed server entry
 
-Setup uses one grouped `conn_wsl` entry per AI client session. Setup writes a direct Node launch like this:
+Setup uses one grouped `connmcp_wsl` entry per AI client session. Setup writes a direct Node launch like this:
 
 ```json
 {
   "mcpServers": {
-    "conn_wsl": {
+    "connmcp_wsl": {
       "command": "node",
       "args": [
         "C:/path/to/node_modules/conn-mcp/lib/wsl.js",
@@ -48,7 +48,7 @@ Replace the example path with the installed script shown by your runtime; [runti
 
 ## Minimum working configuration
 
-These examples show direct, single-connection startup from environment variables without `--catalog`. Setup always groups connections: enter the same values in setup, or use Register/Import to bring existing manual entries into the catalog and replace them with the grouped `conn_wsl` entry. Install the runtime before using a manual entry, and replace paths and credentials with your own.
+These examples show direct, single-connection startup from environment variables without `--catalog`. Setup always groups connections: enter the same values in setup, or use Register/Import to bring existing manual entries into the catalog and replace them with the grouped `connmcp_wsl` entry. Install the runtime before using a manual entry, and replace paths and credentials with your own.
 
 Run the MCP client on Windows with Node.js 22+ and npm available. Install the target WSL distro first; it must have `bash`. Use the exact distro name from `wsl -l -q` in this entry, replacing `Ubuntu` if necessary:
 

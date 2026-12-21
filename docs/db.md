@@ -10,7 +10,7 @@ Follow [Install and set up](../README.md#install-and-set-up), then open Database
 npx -y conn-mcp@latest db
 ```
 
-Use the main `conn-mcp` menu for Register and Sync, with import inside Sync. Runtime contains installation, updates and migration. Connections are grouped into one `conn_<kind>` entry in each AI service. This kind's screen manages its saved connections. See the shared [upgrade guide](../README.md#upgrading-from-03x-to-040), [how connections appear](../README.md#how-connections-appear-in-ai-services) and [catalog security](../README.md#catalog-security-and-recovery).
+Use the main `conn-mcp` menu for Register and Sync, with import inside Sync. Runtime contains installation, updates and migration. Connections are grouped into one `connmcp_<kind>` entry in each AI service. This kind's screen manages its saved connections. See the shared [upgrade guide](../README.md#upgrading-from-03x-to-040), [how connections appear](../README.md#how-connections-appear-in-ai-services) and [catalog security](../README.md#catalog-security-and-recovery).
 
 In 0.3.x and earlier this server was distributed as `conn-mcp-db` with an `conn-mcp-db` command. Version 0.4.0 uses `conn-mcp` and the single `conn-mcp` command.
 
@@ -28,12 +28,12 @@ The command accepts new names only and prints one JSON result. A saved connectio
 
 ## Managed server entry
 
-Setup uses one grouped `conn_db` entry per AI client session. Setup writes a direct Node launch like this:
+Setup uses one grouped `connmcp_db` entry per AI client session. Setup writes a direct Node launch like this:
 
 ```json
 {
   "mcpServers": {
-    "conn_db": {
+    "connmcp_db": {
       "command": "node",
       "args": [
         "/path/to/node_modules/conn-mcp/lib/db.js",
@@ -48,7 +48,7 @@ Replace the example path with the installed script shown by your runtime; [runti
 
 ## Minimum working configuration
 
-These examples show direct, single-connection startup from environment variables without `--catalog`. Setup always groups connections: enter the same values in setup, or use Register/Import to bring existing manual entries into the catalog and replace them with the grouped `conn_db` entry. Install the runtime before using a manual entry, and replace paths and credentials with your own.
+These examples show direct, single-connection startup from environment variables without `--catalog`. Setup always groups connections: enter the same values in setup, or use Register/Import to bring existing manual entries into the catalog and replace them with the grouped `connmcp_db` entry. Install the runtime before using a manual entry, and replace paths and credentials with your own.
 
 For a direct PostgreSQL connection with password authentication, use this MCP client entry. Replace the host, database, user and password with an existing, reachable database and its credentials. This example uses port `5432` and requires the database to support TLS (the default `DB_SSL=require`).
 

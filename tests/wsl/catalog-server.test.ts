@@ -62,7 +62,7 @@ describe("wsl catalog session server", () => {
         const originalNames = tools.filter(tool => tool.name.startsWith("alpha__")).map(tool => tool.name.slice(7));
         expect(Math.max(...originalNames.map(name => name.length))).toBeLessThanOrEqual(LONGEST_TOOL_NAME_LENGTH[kind]);
         for(const tool of tools) {
-            expect(("mcp__conn_" + kind + "__" + tool.name).length).toBeLessThanOrEqual(64);
+            expect(("mcp__connmcp_" + kind + "__" + tool.name).length).toBeLessThanOrEqual(64);
             expect(tool.inputSchema.properties ?? {}).not.toHaveProperty("connection");
         }
         const state = await status(client);
@@ -100,7 +100,7 @@ describe("wsl catalog session server", () => {
         const { client } = await connect(writeCatalog({ [name]: base }));
         const tools = (await client.listTools()).tools.filter(tool => tool.name.startsWith(name + "__"));
         expect(tools).toHaveLength(baseTools.length);
-        expect(Math.max(...tools.map(tool => ("mcp__conn_" + kind + "__" + tool.name).length))).toBe(64);
+        expect(Math.max(...tools.map(tool => ("mcp__connmcp_" + kind + "__" + tool.name).length))).toBe(64);
     });
     it.each(["missing", "broken"])("starts with only status when the registry is %s", async (mode) => {
         const file = path.join(directory, "registry.json");

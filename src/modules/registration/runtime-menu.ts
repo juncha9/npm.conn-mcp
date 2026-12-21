@@ -59,7 +59,7 @@ function connectionNames(registry: Registry, kind?: McpKind): string[] {
     return Object.entries(registry.read().connections).filter(([, item]) => item.entry && (!kind || item.kind === kind)).map(([name]) => name);
 }
 
-/** Kinds whose conn_<kind> entry no longer starts the installed runtime, e.g. after Node or the runtime folder moved. */
+/** Kinds whose connmcp_<kind> entry no longer starts the installed runtime, e.g. after Node or the runtime folder moved. */
 function outdatedKinds(registry: Registry): McpKind[] {
     return KINDS.filter(kind => {
         if(!registry.isSessionMode(kind) || !registry.globalRuntime(kind)) return false;
@@ -148,7 +148,7 @@ export async function runtimeMenu(prompter: RegistrationPrompter, registry: Regi
     }
 }
 
-/** Point each out-of-date conn_<kind> entry at the installed runtime; connection settings stay in the catalog. */
+/** Point each out-of-date connmcp_<kind> entry at the installed runtime; connection settings stay in the catalog. */
 async function updateLaunchCommands(prompter: RegistrationPrompter, registry: Registry, kinds: McpKind[]): Promise<void> {
     const paint = prompter.paint;
     prompter.clearScreen();

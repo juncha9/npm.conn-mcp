@@ -89,7 +89,7 @@ describe("Runtime updates", () => {
         expect(values.latest).toHaveBeenCalledTimes(1);
         expect(values.check).toHaveBeenCalledTimes(2);
         expect(text).toContain("Installed conn-mcp 2.0.0");
-        expect(text).toContain("OK conn_db: fixture@2.0.0, 3 tools");
+        expect(text).toContain("OK connmcp_db: fixture@2.0.0, 3 tools");
         expect(text).toContain("Open AI sessions switch to it once idle");
         expect(fs.readFileSync(values.registry.file, "utf8")).toBe(before);
     });

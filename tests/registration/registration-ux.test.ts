@@ -61,7 +61,7 @@ describe("registration results and next actions", () => {
         expect(result).toContain("Connections: 9");
         expect(result).toContain("Waiting for runtime - SSH");
         expect(result).toContain("Install it from Runtime, then run Sync. Your existing entries keep working.");
-        expect(result).toContain("Kept in Claude Code · Codex until conn_ssh is applied: host_1, host_2, host_3, host_4, host_5, host_6, host_7, host_8, host_9");
+        expect(result).toContain("Kept in Claude Code · Codex until connmcp_ssh is applied: host_1, host_2, host_3, host_4, host_5, host_6, host_7, host_8, host_9");
         expect(result.match(/Waiting for runtime/g)).toHaveLength(1);
         expect(result).not.toContain("Could not finish"); expect(result).not.toContain("FAILED");
         expect(result).not.toContain("Connection entry kept until");
@@ -76,7 +76,7 @@ describe("registration results and next actions", () => {
         expect(f.registry.formatResults(results)).toContain("Service entries: 2 updated");
         expect(formatResults(f.registry.inspect())).toContain("Connections: 9");
         expect(f.registry.formatResults(f.registry.inspect())).toContain("2 already up to date");
-        expect(Object.keys(f.targets[0].readEntries())).toEqual(["conn_ssh"]);
+        expect(Object.keys(f.targets[0].readEntries())).toEqual(["connmcp_ssh"]);
     });
     it("keeps actual service write failures red and separate from dependency waits", () => {
         const f = fixture(1); f.register(); f.install();
@@ -86,8 +86,8 @@ describe("registration results and next actions", () => {
         const plain = stripVTControlCharacters(text);
         expect(text).toContain("\u001b[31mCould not finish:");
         expect(text).toContain("\u001b[31mFAILED ");
-        expect(plain).toContain("Waiting for conn_ssh");
-        expect(plain).toContain("Kept in Claude Code until conn_ssh is applied: host_1");
+        expect(plain).toContain("Waiting for connmcp_ssh");
+        expect(plain).toContain("Kept in Claude Code until connmcp_ssh is applied: host_1");
         expect(plain).not.toContain("Kept in Codex");
         expect(plain).not.toContain("Waiting for runtime");
         expect(text.slice(text.indexOf("Could not finish"))).not.toContain("kept until");
@@ -112,17 +112,17 @@ describe("registration results and next actions", () => {
         vi.mocked(f.targets[0].writeEntry).mockReturnValue({ status: "unavailable", detail: "fixture failure" });
         const text = await screen([], p => syncMenu(p, f.registry));
         expect(text).toContain("9 removed");
-        expect(text).toContain("Kept in Claude Code until conn_ssh is applied: host_1, host_2, host_3, host_4, host_5, host_6, host_7, host_8, host_9");
+        expect(text).toContain("Kept in Claude Code until connmcp_ssh is applied: host_1, host_2, host_3, host_4, host_5, host_6, host_7, host_8, host_9");
         expect(text).not.toContain("Kept in Codex"); expect(text).not.toContain("Kept in Claude Code · Codex");
         expect(text).not.toContain("\u001b"); expect(text).not.toContain("fixture-private-password");
         expect(Object.keys(f.targets[0].readEntries())).toHaveLength(9);
-        expect(Object.keys(f.targets[1].readEntries())).toEqual(["conn_ssh"]);
+        expect(Object.keys(f.targets[1].readEntries())).toEqual(["connmcp_ssh"]);
     });
     it("lists services separately when their retained connection names differ", async () => {
         const f = fixture(3); f.register(); f.targets[1].removeEntry("host_1");
         const text = await screen([], p => syncMenu(p, f.registry));
-        expect(text).toContain("Kept in Claude Code until conn_ssh is applied: host_1, host_2, host_3");
-        expect(text).toContain("Kept in Codex until conn_ssh is applied: host_2, host_3");
+        expect(text).toContain("Kept in Claude Code until connmcp_ssh is applied: host_1, host_2, host_3");
+        expect(text).toContain("Kept in Codex until connmcp_ssh is applied: host_2, host_3");
         expect(text).not.toContain("Kept in Claude Code · Codex");
         expect(text).not.toContain("\u001b");
     });
@@ -150,7 +150,7 @@ describe("registration results and next actions", () => {
         expect(text).toContain("Kept in      Codex  old entry stays until this server is ready");
         expect(f.registry.read().connections.host_1.entry?.env.SSH_DESCRIPTION).toBe(choice === "client" ? "Externally edited description" : "Saved host");
         expect(fs.readFileSync(f.targets[1].location, "utf8")).toBe(before);
-        if(choice !== "decline") { f.install(); f.registry.sync(); expect(Object.keys(f.targets[1].readEntries())).toEqual(["conn_ssh"]); }
+        if(choice !== "decline") { f.install(); f.registry.sync(); expect(Object.keys(f.targets[1].readEntries())).toEqual(["connmcp_ssh"]); }
     });
     it("shows both versions side by side on a wide terminal, masking secrets and wrapping complete values", () => {
         const left = "Original description " + "long text ".repeat(14), right = left + "changed suffix";

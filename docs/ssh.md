@@ -10,7 +10,7 @@ Follow [Install and set up](../README.md#install-and-set-up), then open SSH from
 npx -y conn-mcp@latest ssh
 ```
 
-Use the main `conn-mcp` menu for Register and Sync, with import inside Sync. Runtime contains installation, updates and migration. Connections are grouped into one `conn_<kind>` entry in each AI service. This kind's screen manages its saved connections. See the shared [upgrade guide](../README.md#upgrading-from-03x-to-040), [how connections appear](../README.md#how-connections-appear-in-ai-services) and [catalog security](../README.md#catalog-security-and-recovery).
+Use the main `conn-mcp` menu for Register and Sync, with import inside Sync. Runtime contains installation, updates and migration. Connections are grouped into one `connmcp_<kind>` entry in each AI service. This kind's screen manages its saved connections. See the shared [upgrade guide](../README.md#upgrading-from-03x-to-040), [how connections appear](../README.md#how-connections-appear-in-ai-services) and [catalog security](../README.md#catalog-security-and-recovery).
 
 In 0.3.x and earlier this server was distributed as `conn-mcp-ssh` with an `conn-mcp-ssh` command. Version 0.4.0 uses `conn-mcp` and the single `conn-mcp` command.
 
@@ -28,12 +28,12 @@ The command accepts new names only and prints one JSON result. A saved connectio
 
 ## Managed server entry
 
-Setup uses one grouped `conn_ssh` entry per AI client session. Setup writes a direct Node launch like this:
+Setup uses one grouped `connmcp_ssh` entry per AI client session. Setup writes a direct Node launch like this:
 
 ```json
 {
   "mcpServers": {
-    "conn_ssh": {
+    "connmcp_ssh": {
       "command": "node",
       "args": [
         "/path/to/node_modules/conn-mcp/lib/ssh.js",
@@ -48,7 +48,7 @@ Replace the example path with the installed script shown by your runtime; [runti
 
 ## Minimum working configuration
 
-These examples show direct, single-connection startup from environment variables without `--catalog`. Setup always groups connections: enter the same values in setup, or use Register/Import to bring existing manual entries into the catalog and replace them with the grouped `conn_ssh` entry. Install the runtime before using a manual entry, and replace paths and credentials with your own.
+These examples show direct, single-connection startup from environment variables without `--catalog`. Setup always groups connections: enter the same values in setup, or use Register/Import to bring existing manual entries into the catalog and replace them with the grouped `connmcp_ssh` entry. Install the runtime before using a manual entry, and replace paths and credentials with your own.
 
 For a direct SSH connection using a private key, use this MCP client entry. Replace the host, user and key path with your own. The SSH server must be reachable on port `22`, and the matching public key must already be authorized for that user.
 
@@ -160,7 +160,7 @@ Lists are comma-separated and booleans also accept `1`/`0`, `yes`/`no`, `on`/`of
 
 ### Several hosts
 
-Add hosts in setup to share one grouped server with connection-prefixed tools. The JSON below illustrates manual environment-based launches, each targeting one host with its own policy. Setup imports these connection settings and replaces the separate entries with `conn_ssh`:
+Add hosts in setup to share one grouped server with connection-prefixed tools. The JSON below illustrates manual environment-based launches, each targeting one host with its own policy. Setup imports these connection settings and replaces the separate entries with `connmcp_ssh`:
 
 ```json
 {

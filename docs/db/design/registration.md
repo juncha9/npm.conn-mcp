@@ -79,7 +79,7 @@ or falling back to npx.
 
 ## Grouped servers and migration
 
-Setup always groups connections into one `conn_<kind>` entry per registered AI service. The grouped server reads a catalog snapshot and exposes connection-prefixed tools; each connection keeps its own credentials and policy. Direct environment-based server startup remains available for manual connections, whose settings setup can import into the grouped catalog.
+Setup always groups connections into one `connmcp_<kind>` entry per registered AI service. The grouped server reads a catalog snapshot and exposes connection-prefixed tools; each connection keeps its own credentials and policy. Direct environment-based server startup remains available for manual connections, whose settings setup can import into the grouped catalog.
 
 Runtime shows **Migrate registry** only when changes can apply, and reports missing or blocked prerequisites otherwise. Migration previews the affected kinds and services, old/new package versions, additions, retained external edits and removals after replacement verification. Apply confirmation defaults to No.
 
@@ -98,7 +98,7 @@ New catalogs start at version 2 with `defaultMode: "catalog"`, empty connections
 
 A grouped server uses each saved environment to construct a separate lazy connection. Custom imported commands can remain as metadata but are not executed by the grouped server. Add/Edit/Remove updates the catalog without rewriting an unchanged grouped launch. Removing the last active connection removes that service entry; adding one back recreates it. A running server re-reads the catalog when it changes and applies added, changed and removed connections without a reconnect ([live update](live-update.md)); a newly created service entry still needs one.
 
-Each AI client session owns its stdio process. Connections of the same kind share that process and expose `<connection>__<tool>` names without changing tool arguments. Names use ASCII letters, digits, underscores or hyphens and fit the complete 64-character client-prefixed tool name: DB 35 characters, SSH/WSL 30, S3 37. `conn_db`, `conn_ssh`, `conn_wsl` and `conn_s3` are reserved. The read-only v1/v2 `catalog.ts` reader returns generic problems without environment values and excludes invalid connections independently.
+Each AI client session owns its stdio process. Connections of the same kind share that process and expose `<connection>__<tool>` names without changing tool arguments. Names use ASCII letters, digits, underscores or hyphens and fit the complete 64-character client-prefixed tool name: DB 32 characters, SSH/WSL 27, S3 34. `connmcp_db`, `connmcp_ssh`, `connmcp_wsl` and `connmcp_s3` are reserved. The read-only v1/v2 `catalog.ts` reader returns generic problems without environment values and excludes invalid connections independently.
 
 `~/.connmcp/registry.json`, or `$CONN_MCP_HOME/registry.json`, contains:
 

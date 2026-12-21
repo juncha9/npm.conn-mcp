@@ -25,7 +25,7 @@ export interface RegistryState {
     connections: Record<string, Connection>;
     sessions?: Partial<Record<McpKind, { mode: "catalog" | "individual"; entry: McpServerEntry; applied: Partial<Record<ClientId, string>> }>>;
 }
-export const sessionName = (kind: McpKind): string => `conn_${kind}`;
+export const sessionName = (kind: McpKind): string => `connmcp_${kind}`;
 export interface SessionPlan {
     kind: McpKind;
     mode: "catalog" | "individual";
@@ -122,7 +122,7 @@ export class Registry {
 
     private validateName(kind: McpKind, name: string): void {
         if(!/^[A-Za-z0-9_-]+$/.test(name) || name.length > maxConnectionNameLength(kind)) throw new RegistryError(`Connection names must use 1-${maxConnectionNameLength(kind)} ASCII letters, digits, underscores or hyphens for ${kind.toUpperCase()}. Rename this connection before saving.`);
-        if(KINDS.some(value => sessionName(value) === name)) throw new RegistryError("Names conn_db, conn_ssh, conn_wsl and conn_s3 are reserved for session servers. Choose another name.");
+        if(KINDS.some(value => sessionName(value) === name)) throw new RegistryError("Names connmcp_db, connmcp_ssh, connmcp_wsl and connmcp_s3 are reserved for session servers. Choose another name.");
     }
 
     sessionEntry(kind: McpKind): McpServerEntry {

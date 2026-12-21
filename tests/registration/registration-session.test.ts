@@ -77,7 +77,7 @@ describe("new catalog defaults", () => {
         const { targets, options } = fixture({ legacy: false, populate: false });
         vi.stubEnv("CONN_MCP_HOME", ""); vi.spyOn(os, "homedir").mockReturnValue(directory);
         const registry = new Registry(targets, undefined, options); registry.register(["cursor"]); registry.target("db").writeEntry("fresh", entry());
-        expect(registry.read().version).toBe(2); expect(targets[0].readEntries().conn_db.env).toEqual({});
+        expect(registry.read().version).toBe(2); expect(targets[0].readEntries().connmcp_db.env).toEqual({});
     });
     it.each(["db", "ssh", "wsl", "s3"] as const)("starts fresh Register and Add in v2 session mode for %s", async kind => {
         const { registry, targets, options } = fixture({ legacy: false, populate: false });
@@ -90,8 +90,8 @@ describe("new catalog defaults", () => {
         const original = entry(kind); managed.target.writeEntry("fresh", original);
         const state = registry.read(); expect(state.sessions?.[kind]?.mode).toBe("catalog");
         for(const target of targets) {
-            const entries = target.readEntries(); expect(Object.keys(entries)).toEqual([`conn_${kind}`]);
-            expect(entries[`conn_${kind}`]).toEqual({ command: process.execPath, args: [...options.find!(kind)!.args, "--catalog"], env: { CONN_MCP_HOME: path.dirname(registry.file) } });
+            const entries = target.readEntries(); expect(Object.keys(entries)).toEqual([`connmcp_${kind}`]);
+            expect(entries[`connmcp_${kind}`]).toEqual({ command: process.execPath, args: [...options.find!(kind)!.args, "--catalog"], env: { CONN_MCP_HOME: path.dirname(registry.file) } });
             expect(JSON.stringify(entries)).not.toContain("private-original");
         }
         expect(readCatalog(kind, registry.file).connections).toEqual([{ name: "fresh", env: original.env }]);
@@ -103,7 +103,7 @@ describe("new catalog defaults", () => {
         const { registry, targets } = fixture({ legacy: false, populate: false }); targets[0].writeEntry("existing", entry());
         const plan = registry.planRegistration(["cursor"]); expect(plan.imports).toHaveLength(1);
         registry.register(["cursor"], [], plan.imports);
-        expect(Object.keys(targets[0].readEntries())).toEqual(["conn_db"]);
+        expect(Object.keys(targets[0].readEntries())).toEqual(["connmcp_db"]);
         expect(registry.read().connections.existing.entry).toEqual(entry());
         registry.register(["cursor", "codex"]); expect(targets[1].readEntries()).toEqual(targets[0].readEntries());
     });
@@ -111,17 +111,17 @@ describe("new catalog defaults", () => {
         const { registry, targets, options } = fixture({ legacy: false, populate: false });
         const find = options.find!; options.find = () => null; targets[0].writeEntry("existing", entry());
         const result = registry.register(["cursor"], [], registry.planRegistration(["cursor"]).imports);
-        expect(registry.read().version).toBe(2); expect(result.some(row => row.name === "conn_db" && row.status === "pending")).toBe(true);
-        expect(registry.kindForName("conn_db")).toBe("db"); expect(targets[0].readEntries()).toEqual({ existing: entry() });
+        expect(registry.read().version).toBe(2); expect(result.some(row => row.name === "connmcp_db" && row.status === "pending")).toBe(true);
+        expect(registry.kindForName("connmcp_db")).toBe("db"); expect(targets[0].readEntries()).toEqual({ existing: entry() });
         const text = await screen([], prompter => registry.checkSaved(prompter, ["existing"])); expect(text).toContain("install its runtime"); expect(options.check).not.toHaveBeenCalled();
         options.find = find; registry.sync();
-        expect(Object.keys(targets[0].readEntries())).toEqual(["conn_db"]); expect(registry.inspect().every(row => row.status === "synced")).toBe(true);
+        expect(Object.keys(targets[0].readEntries())).toEqual(["connmcp_db"]); expect(registry.inspect().every(row => row.status === "synced")).toBe(true);
     });
     it("keeps a fresh catalog's rollback choice while new kinds continue using sessions", () => {
         const { registry, targets } = fixture({ legacy: false }); registry.applySession(registry.planSession("db", "individual"));
         registry.write("db", "third", entry()); registry.write("ssh", "host", entry("ssh"));
         expect(registry.isSessionMode("db")).toBe(false); expect(registry.isSessionMode("ssh")).toBe(true);
-        expect(Object.keys(targets[0].readEntries()).sort()).toEqual(["conn_ssh", "first", "second", "third"]);
+        expect(Object.keys(targets[0].readEntries()).sort()).toEqual(["connmcp_ssh", "first", "second", "third"]);
     });
     it("keeps an older v2 catalog's absent kind in individual mode", () => {
         const { registry, targets } = fixture(); registry.applySession(registry.planSession("db", "catalog"));
@@ -142,19 +142,19 @@ describe("registry v2 session migration", () => {
         registry.applySession(registry.planSession("db", "catalog"));
         registry.register(["codex"]);
         expect(targets[0].readEntries()).toEqual({});
-        expect(Object.keys(targets[1].readEntries()).sort()).toEqual(["conn_db", "host"]);
+        expect(Object.keys(targets[1].readEntries()).sort()).toEqual(["connmcp_db", "host"]);
         registry.register(["cursor", "codex"]);
         expect(targets[0].readEntries()).toEqual(targets[1].readEntries());
         expect(registry.isSessionMode("ssh")).toBe(false);
     });
     it("keeps unmanaged session name collisions and legacy entries until the collision is resolved", () => {
         const { registry, targets } = fixture();
-        const external = { command: "another-server", args: [], env: {} }; targets[0].writeEntry("conn_db", external);
-        expect(registry.planSession("db", "catalog").changes[0].review).toContain("conn_db");
+        const external = { command: "another-server", args: [], env: {} }; targets[0].writeEntry("connmcp_db", external);
+        expect(registry.planSession("db", "catalog").changes[0].review).toContain("connmcp_db");
         registry.applySession(registry.planSession("db", "catalog"));
-        expect(targets[0].readEntries()).toEqual({ first: entry(), second: entry("db", "private-second"), conn_db: external });
-        targets[0].removeEntry("conn_db"); registry.sync();
-        expect(Object.keys(targets[0].readEntries())).toEqual(["conn_db"]);
+        expect(targets[0].readEntries()).toEqual({ first: entry(), second: entry("db", "private-second"), connmcp_db: external });
+        targets[0].removeEntry("connmcp_db"); registry.sync();
+        expect(Object.keys(targets[0].readEntries())).toEqual(["connmcp_db"]);
     });
     it("fails before changing the catalog or clients if the previous revision cannot be committed", () => {
         const { registry, targets, backup } = fixture();
@@ -177,24 +177,24 @@ describe("registry v2 session migration", () => {
     });
     it("lets Sync restore an external session launch only after explicit confirmation", async () => {
         const { registry, targets } = fixture(); registry.applySession(registry.planSession("db", "catalog"));
-        const expected = targets[0].readEntries().conn_db, external = { ...expected, args: [...expected.args, "--external"] };
-        targets[0].writeEntry("conn_db", external);
-        await screen(["1", "1", "", "b"], prompter => syncMenu(prompter, registry)); expect(targets[0].readEntries().conn_db).toEqual(external);
+        const expected = targets[0].readEntries().connmcp_db, external = { ...expected, args: [...expected.args, "--external"] };
+        targets[0].writeEntry("connmcp_db", external);
+        await screen(["1", "1", "", "b"], prompter => syncMenu(prompter, registry)); expect(targets[0].readEntries().connmcp_db).toEqual(external);
         const text = await screen(["1", "1", "y"], prompter => syncMenu(prompter, registry));
-        expect(text).toContain("Restore the conn-mcp session launch"); expect(targets[0].readEntries().conn_db).toEqual(expected);
+        expect(text).toContain("Restore the conn-mcp session launch"); expect(targets[0].readEntries().connmcp_db).toEqual(expected);
     });
     it("previews v1, migrates each client without credentials, then restores original individual entries", () => {
         const { registry, targets, backup } = fixture();
         const old = fs.readFileSync(registry.file, "utf8"), original = targets[0].readEntries();
         const plan = registry.planSession("db", "catalog");
         expect(registry.read().version).toBe(1); expect(fs.readFileSync(registry.file, "utf8")).toBe(old);
-        expect(plan.changes[0]).toMatchObject({ add: ["conn_db"], remove: ["first", "second"], review: [] });
+        expect(plan.changes[0]).toMatchObject({ add: ["connmcp_db"], remove: ["first", "second"], review: [] });
         registry.applySession(plan);
         expect(fs.readFileSync(backup, "utf8")).toBe(old);
         expect(registry.read().version).toBe(2); expect(registry.isSessionMode("db")).toBe(true);
         for(const target of targets) {
-            const entries = target.readEntries(); expect(Object.keys(entries)).toEqual(["conn_db"]);
-            expect(entries.conn_db.args.at(-1)).toBe("--catalog"); expect(entries.conn_db.env).toEqual({ CONN_MCP_HOME: path.dirname(registry.file) });
+            const entries = target.readEntries(); expect(Object.keys(entries)).toEqual(["connmcp_db"]);
+            expect(entries.connmcp_db.args.at(-1)).toBe("--catalog"); expect(entries.connmcp_db.env).toEqual({ CONN_MCP_HOME: path.dirname(registry.file) });
             expect(JSON.stringify(entries)).not.toContain("private-");
         }
         expect(registry.candidates().entries).toEqual([]);
@@ -207,13 +207,13 @@ describe("registry v2 session migration", () => {
     it("changes only catalog data on Add/Edit until the last connection removes the session entry", () => {
         const { registry, targets } = fixture(); registry.applySession(registry.planSession("db", "catalog"));
         for(const target of targets) { vi.mocked(target.writeEntry).mockClear(); vi.mocked(target.removeEntry).mockClear(); }
-        const bundle = targets[0].readEntries().conn_db;
+        const bundle = targets[0].readEntries().connmcp_db;
         registry.write("db", "first", entry("db", "private-edited")); registry.write("db", "third", entry()); registry.remove("db", "second");
         for(const target of targets) { expect(target.writeEntry).not.toHaveBeenCalled(); expect(target.removeEntry).not.toHaveBeenCalled(); }
-        expect(targets[0].readEntries().conn_db).toEqual(bundle);
+        expect(targets[0].readEntries().connmcp_db).toEqual(bundle);
         registry.remove("db", "first"); registry.remove("db", "third");
         for(const target of targets) expect(target.readEntries()).toEqual({});
-        registry.write("db", "new_one", entry()); expect(targets[0].readEntries().conn_db).toEqual(bundle);
+        registry.write("db", "new_one", entry()); expect(targets[0].readEntries().connmcp_db).toEqual(bundle);
     });
     it("retains one pre-action revision across internal bookkeeping and supports recovery after deletion", () => {
         const { registry, backup } = fixture(); registry.applySession(registry.planSession("db", "catalog"));
@@ -235,22 +235,22 @@ describe("registry v2 session migration", () => {
     });
     it("preserves external session edits on sync and rollback until explicitly reviewed", () => {
         const { registry, targets } = fixture(); registry.applySession(registry.planSession("db", "catalog"));
-        const external = { ...targets[0].readEntries().conn_db, args: [...targets[0].readEntries().conn_db.args, "--external"] };
-        targets[0].writeEntry("conn_db", external);
-        expect(registry.sync().some(row => row.name === "conn_db" && row.status === "conflict")).toBe(true);
+        const external = { ...targets[0].readEntries().connmcp_db, args: [...targets[0].readEntries().connmcp_db.args, "--external"] };
+        targets[0].writeEntry("connmcp_db", external);
+        expect(registry.sync().some(row => row.name === "connmcp_db" && row.status === "conflict")).toBe(true);
         registry.applySession(registry.planSession("db", "individual"));
-        expect(targets[0].readEntries().conn_db).toEqual(external); expect(targets[0].readEntries().first).toEqual(entry());
-        registry.resolve("cursor", "conn_db", external, false); expect(targets[0].readEntries().conn_db).toBeUndefined();
+        expect(targets[0].readEntries().connmcp_db).toEqual(external); expect(targets[0].readEntries().first).toEqual(entry());
+        registry.resolve("cursor", "connmcp_db", external, false); expect(targets[0].readEntries().connmcp_db).toBeUndefined();
     });
     it("keeps the old representation until its replacements are verified on each service", () => {
         const { registry, targets } = fixture(); const write = targets[0].writeEntry;
-        targets[0].writeEntry = (name, value) => name === "conn_db" ? { status: "unavailable", detail: "fixture failure" } : write(name, value);
+        targets[0].writeEntry = (name, value) => name === "connmcp_db" ? { status: "unavailable", detail: "fixture failure" } : write(name, value);
         registry.applySession(registry.planSession("db", "catalog"));
-        expect(targets[0].readEntries().first).toEqual(entry()); expect(Object.keys(targets[1].readEntries())).toEqual(["conn_db"]);
+        expect(targets[0].readEntries().first).toEqual(entry()); expect(Object.keys(targets[1].readEntries())).toEqual(["connmcp_db"]);
         targets[0].writeEntry = write; registry.sync();
         targets[0].writeEntry = (name, value) => name === "first" ? { status: "unavailable", detail: "fixture failure" } : write(name, value);
-        registry.applySession(registry.planSession("db", "individual")); expect(targets[0].readEntries().conn_db).toBeDefined();
-        targets[0].writeEntry = write; registry.sync(); expect(targets[0].readEntries().conn_db).toBeUndefined();
+        registry.applySession(registry.planSession("db", "individual")); expect(targets[0].readEntries().connmcp_db).toBeDefined();
+        targets[0].writeEntry = write; registry.sync(); expect(targets[0].readEntries().connmcp_db).toBeUndefined();
     });
     it("rejects stale previews and unknown or malformed v2 files without changing clients or backup", () => {
         const { registry, targets, backup } = fixture(); const plan = registry.planSession("db", "catalog");
@@ -265,9 +265,9 @@ describe("registry v2 session migration", () => {
         const { registry } = fixture(); const length = maxConnectionNameLength(kind), name = "x".repeat(length);
         registry.write(kind, name, entry(kind)); expect(registry.read().connections[name].entry).toEqual(entry(kind));
         expect(() => registry.write(kind, name + "x", entry(kind))).toThrow(/Connection names/);
-        expect(() => registry.write(kind, `conn_${kind}`, entry(kind))).toThrow(/reserved/);
+        expect(() => registry.write(kind, `connmcp_${kind}`, entry(kind))).toThrow(/reserved/);
         const longest = { db: "db_list_hosts", ssh: "ssh_list_sessions", wsl: "wsl_list_sessions", s3: "s3_download" }[kind];
-        expect(`mcp__conn_${kind}__${sessionToolName(name, longest)}`).toHaveLength(64);
+        expect(`mcp__connmcp_${kind}__${sessionToolName(name, longest)}`).toHaveLength(64);
     });
     it("checks every connection prefix and masks secrets when a connection tool is missing", async () => {
         const { registry, targets, options } = fixture();
@@ -275,7 +275,7 @@ describe("registry v2 session migration", () => {
         options.check = vi.fn(async () => ({ ok: true, exitCode: 0, server: "fixture", version: "2.0.0", tools: 1, toolNames: ["first__db_query"], stderr: ["private-second"] }));
         const failed = await screen([], prompter => registry.checkSaved(prompter, ["first"]));
         expect(failed).toContain("Missing connection tools: second"); expect(failed).not.toContain("private-second"); expect(failed).toContain("Settings remain saved.");
-        expect(entryHash(targets[0].readEntries().conn_db)).toBe(entryHash(registry.read().sessions!.db!.entry));
+        expect(entryHash(targets[0].readEntries().connmcp_db)).toBe(entryHash(registry.read().sessions!.db!.entry));
     });
     it("does not count a longer connection prefix as proof that a missing shorter connection loaded", async () => {
         const { registry, options } = fixture(); registry.remove("db", "second"); registry.write("db", "first__nested", entry());

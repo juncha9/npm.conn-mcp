@@ -39,19 +39,19 @@ const entry = { command: "node", args: ["C:/Program Files/conn-mcp/lib/db.js", "
 describe("Codex target through the CLI", () => {
     it("adds with --env per variable and the command after --, against the CODEX_HOME it reads", () => {
         const target = createCodexTarget({ executable });
-        expect(target.writeEntry("conn_db", entry)).toEqual({ status: "written", detail: path.join(directory, "home", "config.toml") });
+        expect(target.writeEntry("connmcp_db", entry)).toEqual({ status: "written", detail: path.join(directory, "home", "config.toml") });
         const [call] = calls();
-        expect(call.args).toEqual(toCodexAddArguments("conn_db", entry));
-        expect(call.args).toEqual(["mcp", "add", "conn_db", "--env", "CONN_MCP_HOME=C:/a b/(home)&x", "--env", "EMPTY=", "--", "node", "C:/Program Files/conn-mcp/lib/db.js", "--catalog"]);
+        expect(call.args).toEqual(toCodexAddArguments("connmcp_db", entry));
+        expect(call.args).toEqual(["mcp", "add", "connmcp_db", "--env", "CONN_MCP_HOME=C:/a b/(home)&x", "--env", "EMPTY=", "--", "node", "C:/Program Files/conn-mcp/lib/db.js", "--catalog"]);
         expect(path.resolve(call.home)).toBe(path.join(directory, "home"));
     });
 
     it("removes through the CLI and reports a failing CLI without writing the file", () => {
         const target = createCodexTarget({ executable });
-        expect(target.removeEntry("conn_db").status).toBe("written");
-        expect(calls()[0].args).toEqual(["mcp", "remove", "conn_db"]);
+        expect(target.removeEntry("connmcp_db").status).toBe("written");
+        expect(calls()[0].args).toEqual(["mcp", "remove", "connmcp_db"]);
         vi.stubEnv("FAKE_CODEX_EXIT", "2");
-        const failed = target.writeEntry("conn_db", entry);
+        const failed = target.writeEntry("connmcp_db", entry);
         expect(failed.status).toBe("unavailable");
         expect(failed.detail).toContain("codex exited with 2");
         expect(fs.existsSync(path.join(directory, "home", "config.toml"))).toBe(false);
@@ -59,8 +59,8 @@ describe("Codex target through the CLI", () => {
 
     it("edits the file itself when the CLI is not installed", () => {
         const target = createCodexTarget({ executable: null });
-        target.writeEntry("conn_db", entry);
-        expect(target.readEntries().conn_db).toEqual(entry);
+        target.writeEntry("connmcp_db", entry);
+        expect(target.readEntries().connmcp_db).toEqual(entry);
         expect(fs.existsSync(log)).toBe(false);
     });
 });

@@ -60,18 +60,18 @@ describe("globally installed direct runtime", () => {
         registry.register(["cursor", "claude-desktop"]);
         // Not a 0.3 launch, so no migration is pending and only the moved Node matters.
         registry.write("db", "first", { command: "conn-mcp-db", args: [], env: legacy().env });
-        expect(targets[0].readEntries().conn_db.command).toBe(runtime.command);
+        expect(targets[0].readEntries().connmcp_db.command).toBe(runtime.command);
         expect(await screen(["b"], (prompter) => runtimeMenu(prompter, registry))).not.toContain("Update launch commands");
-        // Node moved: the saved conn_db entry still names the old executable.
+        // Node moved: the saved connmcp_db entry still names the old executable.
         const moved = { ...runtime, command: path.join(directory, "new-node", "node.exe") };
         registry.runtimeOptions.find = () => moved;
         registry.runtimeOptions.check = vi.fn(async () => ({ ok: true, server: "fixture", version: "1.2.3", tools: 2, toolNames: ["first__db_query", "db_catalog_status"], exitCode: 0, stderr: [] }));
         const text = await screen(["relaunch", "y", "b"], (prompter) => runtimeMenu(prompter, registry));
-        expect(text).toContain("Update launch commands  conn_db  out of date");
+        expect(text).toContain("Update launch commands  connmcp_db  out of date");
         expect(text).toContain("Update these entries? (Y/n)");
-        expect(text).toContain("OK conn_db: fixture@1.2.3");
+        expect(text).toContain("OK connmcp_db: fixture@1.2.3");
         expect(text).not.toContain("test-secret");
-        for(const target of targets) expect(target.readEntries().conn_db).toMatchObject({ command: moved.command, args: [...runtime.args, "--catalog"] });
+        for(const target of targets) expect(target.readEntries().connmcp_db).toMatchObject({ command: moved.command, args: [...runtime.args, "--catalog"] });
         expect(await screen(["b"], (prompter) => runtimeMenu(prompter, registry))).not.toContain("Update launch commands");
     });
 

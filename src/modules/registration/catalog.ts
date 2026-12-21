@@ -6,7 +6,7 @@ import type { McpKind } from "./types";
 export interface CatalogConnection { name: string; env: Record<string, string> }
 export const LONGEST_TOOL_NAME_LENGTH: Record<McpKind, number> = { db: 13, ssh: 17, wsl: 17, s3: 11 };
 export const sessionToolName = (connection: string, tool: string): string => `${connection}__${tool}`;
-export const maxConnectionNameLength = (kind: McpKind): number => 64 - `mcp__conn_${kind}__`.length - 2 - LONGEST_TOOL_NAME_LENGTH[kind];
+export const maxConnectionNameLength = (kind: McpKind): number => 64 - `mcp__connmcp_${kind}__`.length - 2 - LONGEST_TOOL_NAME_LENGTH[kind];
 export const defaultCatalogPath = (): string => path.join(process.env.CONN_MCP_HOME ? path.resolve(process.env.CONN_MCP_HOME) : path.join(os.homedir(), ".connmcp"), "registry.json");
 const record = (value: unknown): value is Record<string, unknown> => value !== null && typeof value === "object" && !Array.isArray(value);
 
